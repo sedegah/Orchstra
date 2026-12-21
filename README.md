@@ -1,4 +1,4 @@
-﻿# Orchestra — UG Personal Examination Timetable Assistant
+﻿# Orchestra - UG Personal Examination Timetable Assistant
 
 **Orchestra** is an intelligent examination timetable assistant designed exclusively for students at the **University of Ghana**. It simplifies exam season by automatically generating a clean, personalized, and chronologically organized examination schedule tailored specifically to your registered courses.
 
