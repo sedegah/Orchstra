@@ -1,11 +1,12 @@
 import json
 from django.conf import settings
 from django.http import HttpResponse, JsonResponse
+from django.utils import timezone
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
 
-from timetable.scraper import crawl_and_match
+from timetable.scraper import crawl_and_match, TimetableScraperError
 from timetable.sorter import sort_entries, make_exam_datetime
 from timetable.pdf_parser import parse_pdf_timetable
 from timetable.models import (
@@ -29,6 +30,8 @@ def _persist_results(student, results):
         )
         StudentCourse.objects.get_or_create(student=student, course=course)
         exam_dt = make_exam_datetime(r.get("exam_date", ""), r.get("exam_time", ""))
+        if exam_dt is not None and timezone.is_naive(exam_dt):
+            exam_dt = timezone.make_aware(exam_dt, timezone.get_current_timezone())
         entry, _ = TimetableEntry.objects.update_or_create(
             course_code=code,
             defaults={
@@ -67,8 +70,8 @@ class GenerateTimetableView(View):
         except Exception:
             return JsonResponse({"error": "Invalid JSON"}, status=400)
 
-        index_number = body.get("index_number", "").strip()
-        course_codes = [c.strip() for c in body.get("course_codes", []) if c.strip()]
+        index_number = str(body.get("index_number") or "").strip()
+        course_codes = [str(c).strip() for c in body.get("course_codes", []) if str(c).strip()]
 
         if not index_number:
             return JsonResponse({"error": "Index number is required."}, status=400)
@@ -81,6 +84,8 @@ class GenerateTimetableView(View):
                 course_codes=course_codes,
                 base_url=settings.UG_TIMETABLE_URL,
             )
+        except TimetableScraperError as e:
+            return JsonResponse({"error": str(e)}, status=502)
         except Exception as e:
             return JsonResponse({"error": str(e)}, status=500)
 
@@ -116,11 +121,13 @@ class UploadPdfTimetableView(View):
         except Exception as e:
             return JsonResponse({"error": f"Failed to parse PDF: {str(e)}"}, status=500)
 
+        sorted_results = sort_entries(results)
+
         return JsonResponse({
             "index_number": "PDF Timetable",
             "source": "Uploaded PDF Document",
-            "total": len(results),
-            "entries": results,
+            "total": len(sorted_results),
+            "entries": sorted_results,
         })
 
 
@@ -132,7 +139,7 @@ class DownloadPDFView(View):
         except Exception:
             return JsonResponse({"error": "Invalid JSON"}, status=400)
 
-        index_number = body.get("index_number", "PDF Timetable").strip()
+        index_number = str(body.get("index_number") or "PDF Timetable").strip()
         entries = body.get("entries", [])
 
         if entries:
@@ -145,11 +152,14 @@ class DownloadPDFView(View):
         if not course_codes:
             return JsonResponse({"error": "Course codes required"}, status=400)
 
-        results = crawl_and_match(
-            index_number=index_number,
-            course_codes=course_codes,
-            base_url=settings.UG_TIMETABLE_URL,
-        )
+        try:
+            results = crawl_and_match(
+                index_number=index_number,
+                course_codes=course_codes,
+                base_url=settings.UG_TIMETABLE_URL,
+            )
+        except TimetableScraperError as e:
+            return JsonResponse({"error": str(e)}, status=502)
         sorted_results = sort_entries(results)
         pdf_bytes = build_pdf(index_number, sorted_results)
         resp = HttpResponse(pdf_bytes, content_type="application/pdf")

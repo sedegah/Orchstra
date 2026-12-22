@@ -4,14 +4,24 @@ from typing import Optional
 
 _DATE_FMTS = [
     "%A, %B %d, %Y",
+    "%a, %B %d, %Y",
+    "%A, %b %d, %Y",
+    "%a, %b %d, %Y",
     "%A, %B %d %Y",
+    "%a, %b %d %Y",
     "%B %d, %Y",
+    "%b %d, %Y",
     "%B %d %Y",
+    "%b %d %Y",
     "%d %B %Y",
+    "%d %b %Y",
+    "%d %B, %Y",
+    "%d %b, %Y",
     "%d/%m/%Y",
     "%Y-%m-%d",
     "%d-%m-%Y",
     "%B %d",
+    "%b %d",
     "%d %B",
 ]
 _TIME_FMTS = ["%I:%M %p", "%I:%M%p", "%H:%M", "%I %p"]
@@ -21,7 +31,7 @@ _CURRENT_YEAR = datetime.now().year
 def _parse_date(s: str) -> Optional[datetime]:
     if not s:
         return None
-    s = re.sub(r"(\d+)(st|nd|rd|th)", r"", s.strip(), flags=re.IGNORECASE)
+    s = re.sub(r"(\d+)(st|nd|rd|th)", r"\1", s.strip(), flags=re.IGNORECASE)
     s = re.sub(r"\s+", " ", s).strip()
     for fmt in _DATE_FMTS:
         try:
@@ -36,7 +46,7 @@ def _parse_time(s: str) -> tuple[int, int]:
     if not s:
         return 0, 0
     s = re.sub(r"\s+", " ", s.strip().upper())
-    s = re.sub(r"(\d)(AM|PM)", r" ", s)
+    s = re.sub(r"(\d)(AM|PM)", r"\1 \2", s)
     for fmt in _TIME_FMTS:
         try:
             dt = datetime.strptime(s, fmt)
