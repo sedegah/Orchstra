@@ -3262,6 +3262,48 @@
     if (targetDate) countdownTimer = setInterval(updateCountdown, 30000);
   }
 
+  /* ── Opaque URL-safe share token encoder/decoder (?t=...) ───────────── */
+  function encodeShareToken(list) {
+    var clean = Array.from(new Set(list.map(norm).filter(Boolean))).sort();
+    if (!clean.length) return "";
+    var raw = clean.join(",");
+    var bytes = new TextEncoder().encode(raw);
+    var seed = (bytes.length * 37 + 0xA7) & 0xFF;
+    var out = new Uint8Array(bytes.length + 2);
+    out[0] = 0x1A; // version marker
+    out[1] = seed;
+    var state = seed;
+    for (var i = 0; i < bytes.length; i++) {
+      state = (state * 73 + 41 + i) & 0xFF;
+      out[i + 2] = bytes[i] ^ state;
+    }
+    var bin = "";
+    for (var j = 0; j < out.length; j++) bin += String.fromCharCode(out[j]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeShareToken(token) {
+    if (!token || token.length < 4) return [];
+    try {
+      var b64 = String(token).replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      var bin = atob(b64);
+      var buf = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      if (buf[0] !== 0x1A || buf.length < 3) return [];
+      var state = buf[1];
+      var out = new Uint8Array(buf.length - 2);
+      for (var j = 0; j < out.length; j++) {
+        state = (state * 73 + 41 + j) & 0xFF;
+        out[j] = buf[j + 2] ^ state;
+      }
+      var decoded = new TextDecoder().decode(out);
+      return decoded.split(",").map(norm).filter(Boolean);
+    } catch (err) {
+      return [];
+    }
+  }
+
   /* ── Render Results ─────────────────────────────────────────────────── */
   function show(index, data) {
     var entries = data.entries || [];
@@ -3397,11 +3439,12 @@
       });
     }
 
-    // Update shareable URL query parameter (?c=CODE1,CODE2,...)
+    // Update shareable URL with opaque token (?t=...)
     if (courses.length) {
       try {
         var shareUrl = new URL(window.location.href);
-        shareUrl.searchParams.set("c", courses.join(","));
+        shareUrl.searchParams.delete("c");
+        shareUrl.searchParams.set("t", encodeShareToken(courses));
         history.replaceState(null, "", shareUrl.pathname + shareUrl.search + shareUrl.hash);
       } catch (err) {}
     }
@@ -3560,7 +3603,8 @@
   document.getElementById("sharebtn").addEventListener("click", async function () {
     var btn = this;
     var shareUrl = new URL(window.location.href);
-    if (courses.length) shareUrl.searchParams.set("c", courses.join(","));
+    shareUrl.searchParams.delete("c");
+    if (courses.length) shareUrl.searchParams.set("t", encodeShareToken(courses));
     shareUrl.hash = isMobileView() ? "#schedule" : "";
     var text = shareUrl.toString();
     var orig = btn.textContent;
@@ -3713,18 +3757,20 @@
 
   restoreState();
 
-  /* ── Load Shared Timetable Link (?c=CODE1,CODE2,...) ────────────────── */
+  /* ── Load Shared Timetable Link (?t=opaque token, or legacy ?c=...) ─── */
   (function initSharedLink() {
     try {
       var params = new URLSearchParams(window.location.search);
-      var raw = params.get("c");
-      if (!raw) return;
-      var shared = raw.split(",").map(norm).filter(Boolean);
+      var tok = params.get("t");
+      var shared = tok ? decodeShareToken(tok) : [];
+      if (!shared.length) {
+        var raw = params.get("c");
+        if (raw) shared = raw.split(",").map(norm).filter(Boolean);
+      }
       if (!shared.length) return;
       courses = Array.from(new Set(shared));
       renderCourses();
       setMode("published", true);
-      // Submit form cleanly once page initializes
       setTimeout(function () {
         document.getElementById("form").dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
       }, 120);
