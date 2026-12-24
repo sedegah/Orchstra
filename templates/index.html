@@ -242,17 +242,21 @@
       to { transform: scaleX(1); }
     }
 
-    /* ── Sticky Topbar ──────────────────────────────────────────────────── */
+    /* ── Sticky Topbar (seamlessly blended with page canvas) ────────────── */
     .topbar-wrap {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: var(--surface-tint);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1.5px solid var(--line);
-      transition: background 0.35s var(--ease), border-color 0.35s var(--ease);
+      background: transparent;
+      border-bottom: 1px solid transparent;
+      transition: background 0.3s var(--ease), border-color 0.3s var(--ease), backdrop-filter 0.3s var(--ease);
       animation: fade-down 0.5s var(--ease) both;
+    }
+    .topbar-wrap.is-scrolled {
+      background: var(--surface-tint);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom-color: var(--line);
     }
     .topbar {
       max-width: 1220px;
@@ -3342,15 +3346,19 @@
     });
   })();
 
-  /* ── Scroll Progress Hairline ───────────────────────────────────────── */
+  /* ── Scroll Progress Hairline & Seamless Header ─────────────────────── */
   (function initScrollProgress() {
     var bar = document.getElementById("scroll-progress");
-    if (!bar) return;
+    var header = document.querySelector(".topbar-wrap");
     function update() {
-      var doc = document.documentElement;
-      var max = doc.scrollHeight - doc.clientHeight;
-      var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
-      bar.style.width = pct.toFixed(1) + "%";
+      var y = window.scrollY;
+      if (header) header.classList.toggle("is-scrolled", y > 10);
+      if (bar) {
+        var doc = document.documentElement;
+        var max = doc.scrollHeight - doc.clientHeight;
+        var pct = max > 0 ? Math.min(100, Math.max(0, (y / max) * 100)) : 0;
+        bar.style.width = pct.toFixed(1) + "%";
+      }
     }
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update, { passive: true });
