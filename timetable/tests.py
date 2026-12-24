@@ -204,7 +204,8 @@ class HardeningAndScanTests(SimpleTestCase):
         disposition = response["Content-Disposition"]
         self.assertNotIn(";", disposition.split("filename=")[1])
         self.assertNotIn("/", disposition)
-        self.assertIn("orchestra-22405_000_bad_name.pdf", disposition)
+        self.assertNotIn("_", disposition)
+        self.assertIn("Orchestra Timetable 22405 000 bad name.pdf", disposition)
 
     def test_upload_pdf_rejects_non_pdf_magic_bytes(self):
         fake = SimpleUploadedFile("fake.pdf", b"not a real pdf", content_type="application/pdf")

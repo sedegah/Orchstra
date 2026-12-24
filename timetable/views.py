@@ -43,9 +43,26 @@ def _load_published_payload() -> dict:
     return {"title": "", "updated_at": "", "total_exams": 0, "course_codes": [], "entries": []}
 
 
-def _sanitize_filename_part(value: str, fallback: str = "timetable") -> str:
-    cleaned = re.sub(r"[^A-Za-z0-9_-]+", "_", str(value or "").strip()).strip("_")
-    return cleaned[:48] or fallback
+def _build_export_filename(index_number: str, entries: list[dict] | None = None, ext: str = "pdf") -> str:
+    raw = str(index_number or "").strip()
+    is_numeric_id = bool(re.fullmatch(r"\d{5,20}", raw))
+    if is_numeric_id:
+        return f"Orchestra Timetable {raw}.{ext}"
+    # Clean non-alphanumeric characters into natural spaces (no underscores or hyphens)
+    if raw and not any(k in raw.lower() for k in ("pdf timetable", "timetable", "provisional", "official", "published", "offline")):
+        cleaned = re.sub(r"[^A-Za-z0-9]+", " ", raw).strip()
+        cleaned = re.sub(r"\s+", " ", cleaned)[:36].strip()
+        if cleaned:
+            return f"Orchestra Timetable {cleaned}.{ext}"
+    year = ""
+    for e in (entries or []):
+        m = re.search(r"\b(20\d{2})\b", str(e.get("exam_date", "")))
+        if m:
+            year = m.group(1)
+            break
+    if year:
+        return f"Orchestra Exam Timetable {year}.{ext}"
+    return f"Orchestra Exam Timetable.{ext}"
 
 
 def _get_client_ip(request) -> str:
@@ -262,13 +279,13 @@ class DownloadPDFView(View):
             return JsonResponse({"error": "Invalid JSON"}, status=400)
 
         index_number = str(body.get("index_number") or "PDF Timetable").strip()
-        safe_name = _sanitize_filename_part(index_number)
         entries = body.get("entries", [])
 
         if entries:
             pdf_bytes = build_pdf(index_number, entries)
+            filename = _build_export_filename(index_number, entries, "pdf")
             resp = HttpResponse(pdf_bytes, content_type="application/pdf")
-            resp["Content-Disposition"] = f'attachment; filename="orchestra-{safe_name}.pdf"'
+            resp["Content-Disposition"] = f'attachment; filename="{filename}"'
             return resp
 
         course_codes = [c.strip() for c in body.get("course_codes", []) if c.strip()]
@@ -285,8 +302,9 @@ class DownloadPDFView(View):
             return JsonResponse({"error": str(e)}, status=502)
         sorted_results = sort_entries(results)
         pdf_bytes = build_pdf(index_number, sorted_results)
+        filename = _build_export_filename(index_number, sorted_results, "pdf")
         resp = HttpResponse(pdf_bytes, content_type="application/pdf")
-        resp["Content-Disposition"] = f'attachment; filename="orchestra-{safe_name}.pdf"'
+        resp["Content-Disposition"] = f'attachment; filename="{filename}"'
         return resp
 
 

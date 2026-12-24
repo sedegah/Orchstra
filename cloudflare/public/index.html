@@ -3630,10 +3630,25 @@
     lines.push("END:VCALENDAR");
     var blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
     var url = URL.createObjectURL(blob);
+    function buildExportFilename(ext) {
+      var raw = (lastPay && lastPay.index_number) ? String(lastPay.index_number).trim() : "";
+      if (/^\d{5,20}$/.test(raw)) return "Orchestra Timetable " + raw + "." + ext;
+      var lower = raw.toLowerCase();
+      if (raw && !/(timetable|provisional|official|published|offline)/.test(lower)) {
+        var clean = raw.replace(/[^A-Za-z0-9]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 36).trim();
+        if (clean) return "Orchestra Timetable " + clean + "." + ext;
+      }
+      var year = "";
+      for (var yi = 0; yi < lastEntries.length; yi++) {
+        var ym = String((lastEntries[yi] && lastEntries[yi].exam_date) || "").match(/\b(20\d{2})\b/);
+        if (ym) { year = ym[1]; break; }
+      }
+      return year ? ("Orchestra Exam Timetable " + year + "." + ext) : ("Orchestra Exam Timetable." + ext);
+    }
+
     var a = document.createElement("a");
-    var safeId = (lastPay && lastPay.index_number) ? String(lastPay.index_number).replace(/[^A-Za-z0-9_-]/g, "_") : "timetable";
     a.href = url;
-    a.download = "orchestra-" + safeId + ".ics";
+    a.download = buildExportFilename("ics");
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -3649,7 +3664,19 @@
     try {
       var title = (lastPay && lastPay.index_number) ? lastPay.index_number : publishedTitle;
       var doc = await buildClientPdf(title, lastEntries);
-      if (doc) doc.save("orchestra-personal-timetable.pdf");
+      if (doc) {
+        var rawId = (lastPay && lastPay.index_number) ? String(lastPay.index_number).trim() : "";
+        var pdfName = "Orchestra Exam Timetable.pdf";
+        if (/^\d{5,20}$/.test(rawId)) {
+          pdfName = "Orchestra Timetable " + rawId + ".pdf";
+        } else {
+          for (var yi = 0; yi < lastEntries.length; yi++) {
+            var ym = String((lastEntries[yi] && lastEntries[yi].exam_date) || "").match(/\b(20\d{2})\b/);
+            if (ym) { pdfName = "Orchestra Exam Timetable " + ym[1] + ".pdf"; break; }
+          }
+        }
+        doc.save(pdfName);
+      }
     } catch (err) {
       showErr("PDF error: " + err.message);
     } finally {
