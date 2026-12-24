@@ -1,4 +1,4 @@
-const CACHE_NAME = "orchestra-pwa-v9";
+const CACHE_NAME = "orchestra-pwa-v11";
 const PRECACHE_URLS = [
   "/",
   "/manifest.webmanifest",

@@ -2654,8 +2654,8 @@
         display: grid;
         grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.08fr);
         gap: 36px;
-        align-items: start;
-        padding: 24px 0 48px;
+        align-items: center;
+        padding: 40px 0 56px;
       }
       .studio { display: contents; }
 
@@ -2665,7 +2665,7 @@
         flex-direction: column;
         align-items: stretch;
         gap: 20px;
-        padding: 0;
+        padding: 20px 0 0;
         grid-column: 1;
         grid-row: 1;
       }
@@ -2683,7 +2683,7 @@
       html[data-theme="dark"] .eyebrow-dot { background: #8fcbd8; }
       .hero h1 {
         margin: 0 0 16px;
-        font-size: clamp(44px, 5vw, 68px);
+        font-size: clamp(48.4px, 5.5vw, 75px);
         line-height: 0.94;
         letter-spacing: -0.045em;
       }
@@ -2914,8 +2914,10 @@
         overflow-x: auto;
         overflow-y: hidden;
         padding-bottom: 2px;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
       }
-      .dept-tabs::-webkit-scrollbar { height: 4px; }
+      .dept-tabs::-webkit-scrollbar { display: none; }
       .dept-tab {
         flex: 0 0 auto;
         min-height: 28px;
