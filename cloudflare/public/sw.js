@@ -1,4 +1,4 @@
-const CACHE_NAME = "orchestra-cf-v23";
+const CACHE_NAME = "orchestra-cf-v24";
 const PRECACHE_URLS = [
   "/",
   "/timetable.json",
