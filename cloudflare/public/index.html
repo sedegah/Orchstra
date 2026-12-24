@@ -2661,138 +2661,242 @@
     var doc = new window.jspdf.jsPDF({ unit: "pt", format: "a4" });
     var pw = doc.internal.pageSize.getWidth();
     var ph = doc.internal.pageSize.getHeight();
-    var m = 36;
+    var m = 32;
     var cw = pw - m * 2;
     var nowStr = new Date().toLocaleDateString(undefined, { weekday: "short", year: "numeric", month: "short", day: "numeric" });
 
     var cols = [
-      { label: "DATE", x: m + 8, w: 94 },
-      { label: "TIME", x: m + 102, w: 66 },
-      { label: "COURSE", x: m + 168, w: 68 },
-      { label: "COURSE TITLE", x: m + 236, w: 156 },
-      { label: "VENUE / MODE", x: m + 392, w: cw - 398 }
+      { label: "DATE", x: m + 14, w: 92 },
+      { label: "TIME", x: m + 106, w: 58 },
+      { label: "COURSE", x: m + 164, w: 60 },
+      { label: "COURSE TITLE", x: m + 224, w: 168 },
+      { label: "VENUE / MODE", x: m + 392, w: cw - 404 }
     ];
 
-    function drawLogo(x, y, sz) {
-      doc.setFillColor(21, 23, 27);
-      doc.roundedRect(x, y, sz, sz, sz * 0.25, sz * 0.25, "F");
-      var inset = sz * 0.27;
-      var rs = sz - 2 * inset;
-      doc.setDrawColor(152, 212, 228);
-      doc.setLineWidth(sz * 0.115);
-      doc.roundedRect(x + inset, y + inset, rs, rs, rs * 0.41, rs * 0.41, "S");
-    }
-
-    function drawChrome(pageNum) {
-      // Crisp light mode white page (print-friendly)
-      doc.setFillColor(255, 255, 255);
+    function drawBgAndBrand(pageNum, totalPages) {
+      // Cool light architectural paper + faint grid lines
+      doc.setFillColor(241, 242, 244);
       doc.rect(0, 0, pw, ph, "F");
+      doc.setDrawColor(229, 231, 235);
+      doc.setLineWidth(0.4);
+      for (var gx = 0; gx <= pw; gx += 32) doc.line(gx, 0, gx, ph);
+      for (var gy = 0; gy <= ph; gy += 32) doc.line(0, gy, pw, gy);
 
-      // Subtle cool paper header band + polar slate-cyan hairline
-      doc.setFillColor(241, 242, 244);
-      doc.rect(0, 0, pw, 80, "F");
-      doc.setFillColor(43, 122, 142);
-      doc.rect(0, 80, pw, 2.5, "F");
+      // Minimal geometric "O" logo + title
+      doc.setFillColor(21, 23, 27);
+      doc.roundedRect(m, 26, 26, 26, 6.5, 6.5, "F");
+      doc.setDrawColor(140, 208, 226);
+      doc.setLineWidth(3);
+      doc.roundedRect(m + 7, 33, 12, 12, 4.9, 4.9, "S");
 
-      drawLogo(m, 24, 32);
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(19);
+      doc.setFontSize(13.5);
       doc.setTextColor(20, 22, 26);
-      doc.text("ORCHESTRA", m + 42, 41);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(8.5);
-      doc.setTextColor(31, 96, 112);
-      doc.text("Personal Examination Timetable", m + 42, 55);
-
-      doc.setFontSize(8);
+      doc.text("Orchestra", m + 34, 38);
+      doc.setFont("courier", "normal");
+      doc.setFontSize(6.2);
       doc.setTextColor(94, 101, 114);
-      doc.text("Generated: " + nowStr, pw - m, 40, { align: "right" });
+      doc.text("PERSONAL EXAM TIMETABLE", m + 34, 48);
 
-      var y = 102;
-      if (pageNum === 1) {
-        doc.setFillColor(255, 255, 255);
-        doc.setDrawColor(210, 213, 220);
-        doc.setLineWidth(0.8);
-        doc.roundedRect(m, y, cw, 38, 8, 8, "FD");
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(6.5);
-        doc.setTextColor(31, 96, 112);
-        doc.text("STUDENT / SOURCE", m + 14, y + 14);
-        doc.text("TOTAL EXAMS", m + 360, y + 14);
-        doc.setFontSize(9.5);
-        doc.setTextColor(20, 22, 26);
-        doc.text(String(title || "Timetable").slice(0, 42), m + 14, y + 28);
-        doc.text(String(entries.length), m + 360, y + 28);
-        y += 54;
-      }
-
-      // Table header bar
-      doc.setFillColor(241, 242, 244);
-      doc.rect(m, y, cw, 22, "F");
-      doc.setFillColor(43, 122, 142);
-      doc.rect(m, y + 22, cw, 1.5, "F");
-      doc.setFont("helvetica", "bold");
+      var meta = String(title || "Timetable").slice(0, 32) + "  |  " + nowStr + (totalPages > 1 ? "  |  " + pageNum + "/" + totalPages : "");
       doc.setFontSize(6.8);
-      doc.setTextColor(31, 96, 112);
-      cols.forEach(function (c) { doc.text(c.label, c.x, y + 14); });
+      doc.text(meta, pw - m, 41, { align: "right" });
 
-      // Footer
-      doc.setFillColor(241, 242, 244);
-      doc.rect(0, ph - 30, pw, 30, "F");
-      doc.setFillColor(210, 213, 220);
-      doc.rect(0, ph - 31, pw, 1, "F");
+      // Quiet footer
       doc.setFont("helvetica", "normal");
-      doc.setFontSize(7.2);
+      doc.setFontSize(6.8);
       doc.setTextColor(94, 101, 114);
-      doc.text("Orchestra  |  Always confirm final dates, times, and venues on official notice boards.", m, ph - 12);
-
-      return y + 23.5;
+      doc.text("Orchestra  |  Always confirm final dates, times, and venues on official notice boards.", m, ph - 16);
     }
 
-    var pageNum = 1;
-    var y = drawChrome(pageNum);
-
-    if (!entries.length) {
-      doc.setFillColor(246, 247, 249);
-      doc.rect(m, y, cw, 36, "F");
-      doc.setFontSize(9);
-      doc.setTextColor(94, 101, 114);
-      doc.text("No matching examinations were found.", m + 16, y + 22);
-      return doc;
+    function pickNext() {
+      var now = new Date();
+      for (var i = 0; i < entries.length; i++) {
+        var dt = parseExamDateObj(entries[i]);
+        if (dt && dt >= now) {
+          var diffMins = Math.floor((dt - now) / 60000);
+          var d = Math.floor(diffMins / 1440);
+          var h = Math.floor((diffMins % 1440) / 60);
+          var mm = diffMins % 60;
+          var cd = d > 0 ? ("In " + d + "d - " + h + "h") : (h > 0 ? ("In " + h + "h - " + mm + "m") : ("In " + Math.max(1, mm) + "m"));
+          return { entry: entries[i], cd: cd };
+        }
+      }
+      return entries.length ? { entry: entries[0], cd: "" } : null;
     }
 
-    entries.forEach(function (e, i) {
-      var titleLines = doc.splitTextToSize(String(e.course_title || "-"), cols[3].w - 8);
-      var venueLines = doc.splitTextToSize(String(e.venue || "TBD"), cols[4].w - 8);
-      var rowH = Math.max(26, Math.max(titleLines.length, venueLines.length) * 10.5 + 12);
+    function drawNextCard(y, nextInfo) {
+      var ch = 92;
+      // Solid polar-cyan offset shadow
+      doc.setFillColor(43, 122, 142);
+      doc.roundedRect(m + 4.5, y + 4.5, cw, ch, 11, 11, "F");
+      // Main dark card
+      doc.setFillColor(21, 23, 27);
+      doc.setDrawColor(20, 22, 26);
+      doc.setLineWidth(1);
+      doc.roundedRect(m, y, cw, ch, 11, 11, "FD");
 
-      if (y + rowH > ph - 44) {
-        doc.addPage();
-        pageNum += 1;
-        y = drawChrome(pageNum);
+      var e = nextInfo.entry;
+      doc.setFont("courier", "bold");
+      doc.setFontSize(6.5);
+      doc.setTextColor(140, 208, 226);
+      doc.text("NEXT EXAMINATION", m + 20, y + 22);
+
+      doc.setFont("courier", "bold");
+      doc.setFontSize(26);
+      doc.setTextColor(255, 255, 255);
+      doc.text(String(e.course_code || ""), m + 20, y + 54);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8.6);
+      doc.setTextColor(157, 165, 178);
+      var tl = String(e.course_title || "");
+      if (tl.length > 42) tl = tl.slice(0, 40) + "...";
+      doc.text(tl, m + 20, y + 74);
+
+      if (nextInfo.cd) {
+        var bw = Math.max(62, nextInfo.cd.length * 4.5 + 18);
+        doc.setFillColor(59, 147, 169);
+        doc.roundedRect(m + cw - 20 - bw, y + 11, bw, 17, 4, 4, "F");
+        doc.setFont("courier", "bold");
+        doc.setFontSize(6.6);
+        doc.setTextColor(20, 22, 26);
+        doc.text(nextInfo.cd, m + cw - 20 - bw / 2, y + 22, { align: "center" });
       }
 
-      if (i % 2 === 0) doc.setFillColor(255, 255, 255);
-      else doc.setFillColor(246, 247, 249);
-      doc.rect(m, y, cw, rowH, "F");
-      doc.setFillColor(210, 213, 220);
-      doc.rect(m, y + rowH - 0.5, cw, 0.5, "F");
+      var boxY = y + 39, boxH = 37, gap = 7;
+      var wD = 88, wT = 62, wV = 112;
+      var vx = m + cw - 20 - wV;
+      var tx = vx - gap - wT;
+      var dx = tx - gap - wD;
+      var boxes = [
+        [dx, wD, "DATE", String(e.exam_date || "-").slice(0, 16)],
+        [tx, wT, "TIME", String(e.exam_time || "-").slice(0, 9)],
+        [vx, wV, "VENUE / MODE", String(e.venue || "TBD").slice(0, 22)]
+      ];
+      boxes.forEach(function (b) {
+        doc.setFillColor(27, 30, 36);
+        doc.setDrawColor(49, 54, 64);
+        doc.setLineWidth(0.8);
+        doc.roundedRect(b[0], boxY, b[1], boxH, 6, 6, "FD");
+        doc.setFont("courier", "bold");
+        doc.setFontSize(5.4);
+        doc.setTextColor(140, 208, 226);
+        doc.text(b[2], b[0] + 8, boxY + 12);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(7.3);
+        doc.setTextColor(255, 255, 255);
+        doc.text(b[3], b[0] + 8, boxY + 27);
+      });
 
-      doc.setFontSize(7.6);
-      doc.setFont("helvetica", "normal");
-      doc.setTextColor(20, 22, 26);
-      doc.text(String(e.exam_date || "-").slice(0, 18), cols[0].x, y + 16);
-      doc.setFont("helvetica", "bold");
-      doc.setTextColor(31, 96, 112);
-      doc.text(String(e.exam_time || "-").slice(0, 10), cols[1].x, y + 16);
-      doc.setTextColor(20, 22, 26);
-      doc.text(String(e.course_code || "").slice(0, 11), cols[2].x, y + 16);
-      doc.setFont("helvetica", "normal");
-      doc.setTextColor(43, 48, 56);
-      doc.text(titleLines, cols[3].x, y + 16);
-      doc.setTextColor(94, 101, 114);
-      doc.text(venueLines, cols[4].x, y + 16);
-      y += rowH;
+      return y + ch + 18;
+    }
+
+    // Pre-measure rows for accurate rounded card heights + pagination
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.5);
+    var measured = entries.map(function (e) {
+      var tl = doc.splitTextToSize(String(e.course_title || "-"), cols[3].w - 10).slice(0, 3);
+      var vl = doc.splitTextToSize(String(e.venue || "TBD"), cols[4].w - 8).slice(0, 3);
+      var rh = Math.max(31, Math.max(tl.length, vl.length) * 10.5 + 16);
+      return { e: e, tl: tl, vl: vl, rh: rh };
+    });
+
+    var nextInfo = pickNext();
+    var headerH = 28;
+    var bottomLimit = ph - 42;
+    var pages = [];
+    if (!measured.length) {
+      pages.push([]);
+    } else {
+      var idx = 0, first = true;
+      while (idx < measured.length) {
+        var curY = (first ? (68 + (nextInfo ? 110 : 0)) : 68) + headerH;
+        var bucket = [];
+        while (idx < measured.length) {
+          var rh = measured[idx].rh;
+          if (bucket.length && curY + rh > bottomLimit) break;
+          bucket.push(measured[idx]);
+          curY += rh;
+          idx++;
+        }
+        pages.push(bucket);
+        first = false;
+      }
+    }
+
+    pages.forEach(function (bucket, pIdx) {
+      if (pIdx > 0) doc.addPage();
+      drawBgAndBrand(pIdx + 1, pages.length);
+      var y = 68;
+      if (pIdx === 0 && nextInfo) y = drawNextCard(y, nextInfo);
+
+      var bodyH = bucket.length ? bucket.reduce(function (acc, r) { return acc + r.rh; }, 0) : 44;
+      var tableH = headerH + bodyH;
+
+      // Solid dark offset shadow + white rounded card base
+      doc.setFillColor(20, 22, 26);
+      doc.roundedRect(m + 4.5, y + 4.5, cw, tableH, 11, 11, "F");
+      doc.setFillColor(255, 255, 255);
+      doc.roundedRect(m, y, cw, tableH, 11, 11, "F");
+
+      // Dark rounded-top header bar + cyan accent underline
+      doc.setFillColor(21, 23, 27);
+      doc.roundedRect(m, y, cw, headerH, 10, 10, "F");
+      doc.rect(m, y + headerH - 10, cw, 10, "F");
+      doc.setFillColor(43, 122, 142);
+      doc.rect(m, y + headerH, cw, 2, "F");
+
+      doc.setFont("courier", "bold");
+      doc.setFontSize(6.2);
+      doc.setTextColor(140, 208, 226);
+      cols.forEach(function (c) { doc.text(c.label, c.x, y + 17); });
+
+      var ry = y + headerH + 2;
+      if (!bucket.length) {
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8.5);
+        doc.setTextColor(94, 101, 114);
+        doc.text("No matching examinations were found.", m + 14, ry + 24);
+      } else {
+        bucket.forEach(function (r, rIdx) {
+          if (rIdx > 0) {
+            doc.setFillColor(228, 231, 236);
+            doc.rect(m + 1, ry, cw - 2, 0.6, "F");
+          }
+          var midY = ry + r.rh / 2 + 2.5;
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(7.6);
+          doc.setTextColor(20, 22, 26);
+          doc.text(String(r.e.exam_date || "-").slice(0, 18), cols[0].x, midY);
+          doc.setFont("courier", "normal");
+          doc.setFontSize(7.4);
+          doc.setTextColor(43, 122, 142);
+          doc.text(String(r.e.exam_time || "-").slice(0, 9), cols[1].x, midY);
+          doc.setFont("courier", "bold");
+          doc.setFontSize(7.7);
+          doc.setTextColor(20, 22, 26);
+          doc.text(String(r.e.course_code || "").slice(0, 11), cols[2].x, midY);
+
+          var ty0 = ry + (r.rh - (r.tl.length - 1) * 10.5) / 2 + 2.5;
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(7.5);
+          doc.setTextColor(43, 48, 56);
+          r.tl.forEach(function (line, li) { doc.text(line, cols[3].x, ty0 + li * 10.5); });
+
+          var vy0 = ry + (r.rh - (r.vl.length - 1) * 10.5) / 2 + 2.5;
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(7.3);
+          doc.setTextColor(20, 22, 26);
+          r.vl.forEach(function (line, li) { doc.text(line, cols[4].x, vy0 + li * 10.5); });
+          ry += r.rh;
+        });
+      }
+
+      // Outer crisp dark border around whole rounded table card
+      doc.setDrawColor(20, 22, 26);
+      doc.setLineWidth(1.1);
+      doc.roundedRect(m, y, cw, tableH, 11, 11, "S");
     });
 
     return doc;
@@ -3008,11 +3112,19 @@
     });
   }
 
-  function renderSuggestChips() {
-    var filterVal = norm(document.getElementById("pdf-suggest-filter").value);
+  function renderSuggestChips(overrideFilter) {
+    var filterEl = document.getElementById("pdf-suggest-filter");
+    var rawFilter = (typeof overrideFilter === "string") ? overrideFilter : (filterEl ? filterEl.value : "");
+    var filterVal = norm(rawFilter);
     var wrap = document.getElementById("pdf-suggest-chips");
+    var label = document.getElementById("pdf-suggest-label");
     wrap.innerHTML = "";
     var list = detectedPdfCourses.filter(function (code) { return !filterVal || code.indexOf(filterVal) !== -1; });
+    if (label && detectedPdfCourses.length) {
+      label.textContent = filterVal
+        ? list.length + " matching \"" + filterVal + "\" · click to add"
+        : detectedPdfCourses.length + " courses ready · click to add";
+    }
     if (!list.length) {
       wrap.innerHTML = '<span style="font-size:.74rem;color:var(--muted)">No matching course codes found.</span>';
       return;
@@ -3026,6 +3138,9 @@
       btn.addEventListener("click", function () {
         if (courses.indexOf(code) === -1) {
           addCourse(code);
+          ci.value = "";
+          if (filterEl) filterEl.value = "";
+          renderSuggestChips("");
         } else {
           var existing = Array.prototype.find.call(cbox.querySelectorAll(".chip"), function (c) {
             return c.firstChild && c.firstChild.nodeValue === code;
@@ -3053,7 +3168,21 @@
   }
   loadPublishedTimetableMeta();
 
-  document.getElementById("pdf-suggest-filter").addEventListener("input", renderSuggestChips);
+  document.getElementById("pdf-suggest-filter").addEventListener("input", function () {
+    renderSuggestChips(this.value);
+  });
+  ci.addEventListener("input", function () {
+    var filterEl = document.getElementById("pdf-suggest-filter");
+    if (filterEl) filterEl.value = ci.value;
+    renderSuggestChips(ci.value);
+  });
+  ci.addEventListener("keyup", function (event) {
+    if (["Enter", ",", " "].indexOf(event.key) !== -1 && !ci.value) {
+      var filterEl = document.getElementById("pdf-suggest-filter");
+      if (filterEl) filterEl.value = "";
+      renderSuggestChips("");
+    }
+  });
   document.getElementById("idx").addEventListener("input", saveState);
   document.getElementById("clear-saved").addEventListener("click", function () {
     document.getElementById("idx").value = "";

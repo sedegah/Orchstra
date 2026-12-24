@@ -2845,11 +2845,19 @@
     });
   }
 
-  function renderSuggestChips() {
-    var filterVal = norm(document.getElementById("pdf-suggest-filter").value);
+  function renderSuggestChips(overrideFilter) {
+    var filterEl = document.getElementById("pdf-suggest-filter");
+    var rawFilter = (typeof overrideFilter === "string") ? overrideFilter : (filterEl ? filterEl.value : "");
+    var filterVal = norm(rawFilter);
     var wrap = document.getElementById("pdf-suggest-chips");
+    var label = document.getElementById("pdf-suggest-label");
     wrap.innerHTML = "";
     var list = detectedPdfCourses.filter(function (code) { return !filterVal || code.indexOf(filterVal) !== -1; });
+    if (label && detectedPdfCourses.length) {
+      label.textContent = filterVal
+        ? list.length + " matching \"" + filterVal + "\" · click to add"
+        : detectedPdfCourses.length + " courses ready · click to add";
+    }
     if (!list.length) {
       wrap.innerHTML = '<span style="font-size:.74rem;color:var(--muted)">No matching course codes found.</span>';
       return;
@@ -2863,6 +2871,9 @@
       btn.addEventListener("click", function () {
         if (courses.indexOf(code) === -1) {
           addCourse(code);
+          ci.value = "";
+          if (filterEl) filterEl.value = "";
+          renderSuggestChips("");
         } else {
           var existing = Array.prototype.find.call(cbox.querySelectorAll(".chip"), function (c) {
             return c.firstChild && c.firstChild.nodeValue === code;
@@ -2895,7 +2906,21 @@
   }
   loadPublishedTimetableMeta();
 
-  document.getElementById("pdf-suggest-filter").addEventListener("input", renderSuggestChips);
+  document.getElementById("pdf-suggest-filter").addEventListener("input", function () {
+    renderSuggestChips(this.value);
+  });
+  ci.addEventListener("input", function () {
+    var filterEl = document.getElementById("pdf-suggest-filter");
+    if (filterEl) filterEl.value = ci.value;
+    renderSuggestChips(ci.value);
+  });
+  ci.addEventListener("keyup", function (event) {
+    if (["Enter", ",", " "].indexOf(event.key) !== -1 && !ci.value) {
+      var filterEl = document.getElementById("pdf-suggest-filter");
+      if (filterEl) filterEl.value = "";
+      renderSuggestChips("");
+    }
+  });
   document.getElementById("idx").addEventListener("input", saveState);
   document.getElementById("clear-saved").addEventListener("click", function () {
     document.getElementById("idx").value = "";
