@@ -61,10 +61,12 @@ def _validate_pdf_upload(pdf_file):
     if getattr(pdf_file, "size", 0) > max_bytes:
         return False, f"PDF file is too large (maximum {max_mb} MB).", 413
 
-    name = (getattr(pdf_file, "name", "") or "").lower()
-    content_type = (getattr(pdf_file, "content_type", "") or "").lower()
-    if name and not name.endswith(".pdf") and content_type != "application/pdf":
-        return False, "Only PDF files (.pdf) are supported.", 400
+    name = (getattr(pdf_file, "name", "") or "").lower().strip()
+    content_type = (getattr(pdf_file, "content_type", "") or "").lower().split(";", 1)[0].strip()
+    if not name.endswith(".pdf"):
+        return False, "This file does not appear to be a valid PDF document.", 400
+    if content_type and content_type not in ("application/pdf", "application/octet-stream"):
+        return False, "This file does not appear to be a valid PDF document.", 400
 
     try:
         pos = pdf_file.file.tell()

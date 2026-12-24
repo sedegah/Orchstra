@@ -212,6 +212,14 @@ class HardeningAndScanTests(SimpleTestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("valid PDF", response.json()["error"])
 
+    def test_upload_pdf_rejects_spoofed_extension_even_with_pdf_header(self):
+        spoofed = SimpleUploadedFile("script.txt", b"%PDF-1.4\nfake", content_type="application/pdf")
+        response = self.client.post(reverse("upload_pdf"), {"pdf_file": spoofed, "course_codes": '["DCIT204"]'})
+        self.assertEqual(response.status_code, 400)
+        wrong_mime = SimpleUploadedFile("notes.pdf", b"%PDF-1.4\nfake", content_type="image/png")
+        response2 = self.client.post(reverse("upload_pdf"), {"pdf_file": wrong_mime, "course_codes": '["DCIT204"]'})
+        self.assertEqual(response2.status_code, 400)
+
     @override_settings(MAX_PDF_UPLOAD_MB=0)
     def test_upload_pdf_rejects_oversized_file(self):
         sample = build_pdf("22405000", [{"course_code": "DCIT204", "course_title": "DS", "exam_date": "Mon, Aug 31, 2026", "exam_time": "7:30 AM", "venue": "Lab"}])

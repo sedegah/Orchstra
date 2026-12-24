@@ -2371,7 +2371,7 @@
           <div class="field" id="sec-pdf">
             <label class="field-label" for="pdf-input">Official timetable PDF</label>
             <div class="dropzone" id="dropzone">
-              <input type="file" id="pdf-input" accept="application/pdf" aria-label="Upload a timetable PDF" />
+              <input type="file" id="pdf-input" accept="application/pdf,.pdf" aria-label="Upload a timetable PDF" />
               <span class="drop-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
               </span>
@@ -3040,22 +3040,67 @@
   cbox.addEventListener("click", function () { ci.focus(); });
 
   /* ── PDF Upload & Auto-Suggest ──────────────────────────────────────── */
-  pdfInput.addEventListener("change", function () {
-    if (pdfInput.files.length > 0) {
-      pdfName.textContent = "Selected: " + pdfInput.files[0].name;
-      pdfName.style.display = "inline-block";
-      scanPdfForCourses(pdfInput.files[0]);
-    } else {
-      pdfName.style.display = "none";
-      detectedPdfCourses = [];
-      document.getElementById("pdf-suggest").classList.remove("is-visible");
+  async function isRealPdfFile(file) {
+    if (!file) return false;
+    var name = String(file.name || "").toLowerCase().trim();
+    if (!name.endsWith(".pdf")) return false;
+    var type = String(file.type || "").toLowerCase();
+    if (type && type !== "application/pdf" && type !== "application/octet-stream") return false;
+    try {
+      var head = new Uint8Array(await file.slice(0, 5).arrayBuffer());
+      return head.length === 5 &&
+        head[0] === 0x25 && head[1] === 0x50 && head[2] === 0x44 && head[3] === 0x46 && head[4] === 0x2D;
+    } catch (err) {
+      return false;
     }
+  }
+
+  function clearSelectedPdf() {
+    pdfInput.value = "";
+    pdfName.textContent = "";
+    pdfName.style.display = "none";
+    detectedPdfCourses = [];
+    document.getElementById("pdf-suggest").classList.remove("is-visible");
+  }
+
+  pdfInput.addEventListener("change", async function () {
+    if (!pdfInput.files || pdfInput.files.length === 0) {
+      clearSelectedPdf();
+      return;
+    }
+    var file = pdfInput.files[0];
+    if (!(await isRealPdfFile(file))) {
+      clearSelectedPdf();
+      return;
+    }
+    pdfName.textContent = "Selected: " + file.name;
+    pdfName.style.display = "inline-block";
+    scanPdfForCourses(file);
   });
   ["dragenter", "dragover"].forEach(function (name) {
     dropzone.addEventListener(name, function (event) { event.preventDefault(); dropzone.classList.add("is-dragover"); });
   });
-  ["dragleave", "drop"].forEach(function (name) {
-    dropzone.addEventListener(name, function (event) { event.preventDefault(); dropzone.classList.remove("is-dragover"); });
+  dropzone.addEventListener("dragleave", function (event) {
+    event.preventDefault();
+    dropzone.classList.remove("is-dragover");
+  });
+  dropzone.addEventListener("drop", async function (event) {
+    event.preventDefault();
+    dropzone.classList.remove("is-dragover");
+    var dropped = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+    if (!dropped) return;
+    if (!(await isRealPdfFile(dropped))) {
+      clearSelectedPdf();
+      return;
+    }
+    try {
+      var dt = new DataTransfer();
+      dt.items.add(dropped);
+      pdfInput.files = dt.files;
+    } catch (err) {}
+    pdfName.textContent = "Selected: " + dropped.name;
+    pdfName.style.display = "inline-block";
+    scanPdfForCourses(dropped);
   });
 
   function syncSuggestChipStates() {
@@ -3182,8 +3227,8 @@
       return;
     }
 
-    if (!pdfInput.files || pdfInput.files.length === 0) {
-      showErr("Choose a timetable PDF file to upload.");
+    if (!pdfInput.files || pdfInput.files.length === 0 || !(await isRealPdfFile(pdfInput.files[0]))) {
+      clearSelectedPdf();
       return;
     }
     setLoad(true);

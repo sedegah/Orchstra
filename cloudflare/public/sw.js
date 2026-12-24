@@ -1,4 +1,4 @@
-const CACHE_NAME = "orchestra-cf-v1";
+const CACHE_NAME = "orchestra-cf-v2";
 const PRECACHE_URLS = [
   "/",
   "/manifest.webmanifest",
