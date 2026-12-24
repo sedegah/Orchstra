@@ -2511,10 +2511,970 @@
     }
     .foot-policy-btn:hover { color: var(--gold-ink); border-color: var(--gold-ink); }
     @media (max-width: 700px) {
+      .desktop-hero-grid { display: contents; }
       body.has-results .cookie-banner { bottom: calc(78px + env(safe-area-inset-bottom)); }
       .cookie-row { flex-direction: column; align-items: stretch; gap: 12px; }
       .cookie-actions { width: 100%; }
       .cookie-link, .cookie-accept { flex: 1 1 auto; min-height: 44px; text-align: center; }
+    }
+
+    /* ── Helper visibility defaults (mobile untouched) ──────────────────── */
+    .dept-tabs,
+    .rt-desktop,
+    .next-stub,
+    .next-meta-inline,
+    .timeline-list,
+    .ticket-pc-meta { display: none; }
+
+    /* ── Print safeguards for PC-only redesign elements ─────────────────── */
+    @media print {
+      .dept-tabs,
+      .rt-desktop,
+      .next-stub,
+      .next-meta-inline,
+      .timeline-list,
+      .ticket-pc-meta { display: none !important; }
+      .tw { display: block !important; }
+    }
+
+    /* ── Desktop / PC Redesign (mobile <= 700px stays identical) ────────── */
+    @media (min-width: 701px) {
+      :root {
+        --bg: #f0f2f4;
+        --bg-grid: rgba(22, 23, 27, 0.05);
+        --surface: #ffffff;
+        --surface-2: #e7eaee;
+        --surface-tint: rgba(240, 242, 244, 0.92);
+        --ink: #16171b;
+        --ink-2: #2b3038;
+        --muted: #565d6b;
+        --line: #d5d9de;
+        --line-strong: #16171b;
+        --edge: #16171b;
+        --shadow-solid: #16171b;
+        --gold: #2d7a8c;
+        --gold-bright: #8fcbd8;
+        --gold-ink: #1f6070;
+        --gold-soft: rgba(45, 122, 140, 0.11);
+        --navy: #16171b;
+        --navy-2: #22252c;
+        --on-navy: #ffffff;
+        --on-navy-muted: #c4c9d2;
+      }
+      html[data-theme="dark"] {
+        --bg: #0e0f12;
+        --bg-grid: rgba(255, 255, 255, 0.04);
+        --surface: #1b1d22;
+        --surface-2: #24272f;
+        --surface-tint: rgba(14, 15, 18, 0.90);
+        --ink: #f0f2f4;
+        --ink-2: #d6dbe3;
+        --muted: #a3aab8;
+        --line: #33373f;
+        --line-strong: #565d6b;
+        --edge: #565d6b;
+        --shadow-solid: #000000;
+        --gold: #2d7a8c;
+        --gold-bright: #8fcbd8;
+        --gold-ink: #8fcbd8;
+        --gold-soft: rgba(143, 203, 216, 0.12);
+        --navy: #16171b;
+        --navy-2: #22252c;
+        --on-navy: #f0f2f4;
+        --on-navy-muted: #c4c9d2;
+      }
+
+      /* Full-bleed crisp 48px architectural grid */
+      body::before {
+        mask-image: none;
+        -webkit-mask-image: none;
+        background-size: 48px 48px;
+      }
+      body::after { display: none; }
+
+      /* Header */
+      .topbar {
+        max-width: 1440px;
+        padding: 20px clamp(24px, 4vw, 56px);
+      }
+      .brand { gap: 14px; }
+      .brand-mark {
+        width: 52px;
+        height: 52px;
+        box-shadow: none;
+      }
+      html[data-theme="dark"] .brand-mark { box-shadow: none; }
+      .brand-name {
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -0.045em;
+        line-height: 1;
+      }
+      .brand-sub {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        margin-top: 3px;
+      }
+      .portal-pill {
+        min-height: 48px;
+        padding: 0 22px;
+        border: 1px solid var(--edge);
+        border-radius: 12px;
+        background: var(--surface);
+        font-family: var(--display);
+        font-size: 15px;
+        font-weight: 800;
+      }
+      .portal-pill:hover {
+        background: var(--surface-2);
+        border-color: var(--edge);
+      }
+      .theme-toggle {
+        width: 48px;
+        height: 48px;
+        border: 1px solid var(--edge);
+        border-radius: 12px;
+        background: var(--surface);
+      }
+      .theme-toggle:hover {
+        background: var(--surface-2);
+        border-color: var(--edge);
+      }
+
+      /* Outer Shell */
+      .shell {
+        max-width: 1440px;
+        padding: 0 clamp(24px, 4vw, 56px) 0;
+      }
+
+      /* Hero + Schedule Builder Side-by-Side Grid */
+      .desktop-hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+        gap: 48px;
+        align-items: start;
+        padding: 24px 0 64px;
+      }
+      .studio { display: contents; }
+
+      /* Left Column: Hero */
+      .hero {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 28px;
+        padding: 0;
+        grid-column: 1;
+        grid-row: 1;
+      }
+      .eyebrow {
+        margin: 0 0 28px;
+        padding: 8px 16px;
+        border: 2px solid var(--edge);
+        border-radius: 99px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        background: var(--surface);
+      }
+      .eyebrow-dot { background: var(--ink); animation: none; }
+      html[data-theme="dark"] .eyebrow-dot { background: #8fcbd8; }
+      .hero h1 {
+        margin: 0 0 26px;
+        font-size: clamp(64px, 7.6vw, 126px);
+        line-height: 0.9;
+        letter-spacing: -0.045em;
+      }
+      .hero-accent { padding: 0; color: inherit; }
+      .hero-accent::after {
+        bottom: 0.08em;
+        height: 0.24em;
+        background: rgba(45, 122, 140, 0.42);
+      }
+      html[data-theme="dark"] .hero-accent { color: inherit; }
+      html[data-theme="dark"] .hero-accent::after { background: rgba(45, 122, 140, 0.58); }
+      .lede {
+        max-width: 520px;
+        font-size: 20px;
+        line-height: 1.5;
+        font-weight: 500;
+        color: var(--muted);
+      }
+      .hero-ctas,
+      .hero-metrics { display: none; }
+
+      /* Left Column: Inline Dark Exam Pass Preview Card */
+      .hero-art {
+        display: block;
+        min-height: 0;
+        padding: 0;
+        perspective: none;
+      }
+      .orbit-frame,
+      .ticket-perf,
+      .ticket-foot,
+      .ticket-dots { display: none; }
+      .ticket-tilt {
+        width: 100%;
+        max-width: none;
+        transform: none !important;
+      }
+      .ticket {
+        width: 100%;
+        transform: none;
+        animation: rise-in 0.65s var(--ease) 0.28s both;
+        border: none;
+        border-radius: 20px;
+        background: #16171b;
+        box-shadow: 10px 10px 0 #2d7a8c;
+      }
+      html[data-theme="dark"] .ticket {
+        border: 1px solid #33373f;
+        box-shadow: 10px 10px 0 #2d7a8c;
+      }
+      .ticket::after { display: none; }
+      .ticket-band {
+        background: #2d7a8c;
+        color: #ffffff;
+        padding: 14px 24px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      .ticket-body {
+        padding: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 20px;
+      }
+      .ticket-kicker { display: none; }
+      .ticket-code {
+        margin: 0;
+        font-size: 46px;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+      }
+      .ticket-title {
+        font-size: 18px;
+        color: #ffffff;
+        font-weight: 500;
+        margin-top: 4px;
+      }
+      .ticket-pc-meta {
+        display: block;
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 14px;
+        line-height: 1.8;
+        color: #8fcbd8;
+        text-transform: uppercase;
+        text-align: right;
+      }
+
+      /* Right Column: Schedule Builder Card */
+      .studio-card {
+        grid-column: 2;
+        grid-row: 1;
+        opacity: 1;
+        transform: none;
+        padding: 0;
+        border: 2px solid var(--edge);
+        border-radius: 24px;
+        background: var(--surface);
+        box-shadow: 12px 12px 0 #2d7a8c;
+      }
+      html[data-theme="dark"] .studio-card {
+        border: 2px solid var(--edge);
+        box-shadow: 12px 12px 0 #2d7a8c;
+      }
+      .studio-strip {
+        margin: 0;
+        padding: 16px 28px;
+        background: #16171b;
+        color: #ffffff;
+        border-bottom: none;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      html[data-theme="dark"] .studio-strip {
+        background: #16171b;
+        color: #ffffff;
+        border-bottom: 1px solid #33373f;
+      }
+      .studio-head {
+        padding: clamp(22px, 2.5vw, 32px) clamp(22px, 2.5vw, 32px) 0;
+      }
+      .studio-head h2 {
+        margin: 0 0 18px;
+        font-size: 40px;
+        font-weight: 800;
+        letter-spacing: -0.045em;
+        line-height: 1.02;
+      }
+      .card-intro { display: none; }
+      .tabs {
+        margin: 0 clamp(22px, 2.5vw, 32px) 18px;
+        border: 2px solid var(--edge);
+        border-radius: 14px;
+        background: var(--bg);
+        padding: 4px;
+      }
+      .tab-indicator {
+        border-radius: 10px;
+        background: #16171b;
+        border-color: #16171b;
+      }
+      html[data-theme="dark"] .tab-indicator {
+        background: #2d7a8c;
+        border-color: #2d7a8c;
+      }
+      .tab-btn {
+        min-height: 44px;
+        font-family: var(--mono);
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--ink);
+        padding: 0 12px;
+      }
+      .tab-btn.active { color: #ffffff; }
+      html[data-theme="dark"] .tab-btn.active { color: #ffffff; }
+      .tab-icon { display: none; }
+
+      .studio-card #form {
+        padding: 0 clamp(22px, 2.5vw, 32px);
+      }
+      .studio-card .field { margin-bottom: 18px; }
+      .field-label {
+        font-family: var(--display);
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        text-transform: none;
+      }
+      .field-count {
+        background: transparent;
+        padding: 0;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .input-shell {
+        min-height: 48px;
+        border: 2px solid var(--line);
+        border-radius: 10px;
+        background: var(--bg);
+      }
+      .input-shell input {
+        padding: 12px 0;
+        font-size: 15px;
+      }
+
+      /* Course Picker Box + Department Tabs */
+      .pdf-suggest {
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: transparent;
+      }
+      .pdf-suggest-head {
+        margin-bottom: 10px;
+        font-size: 12px;
+        letter-spacing: 0.02em;
+      }
+      .pdf-suggest-filter {
+        width: 180px;
+        max-width: 50%;
+        min-height: 42px;
+        padding: 0 12px;
+        border: 2px solid var(--line);
+        border-radius: 10px;
+        background: var(--bg);
+        font-size: 14px;
+        color: var(--ink);
+      }
+      .dept-tabs {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 4px;
+        margin-bottom: 12px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: 2px;
+      }
+      .dept-tabs::-webkit-scrollbar { height: 4px; }
+      .dept-tab {
+        flex: 0 0 auto;
+        min-height: 36px;
+        padding: 0 14px;
+        border: none;
+        border-bottom: 3px solid transparent;
+        border-radius: 0;
+        background: transparent;
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: border-color 0.16s var(--ease), color 0.16s var(--ease);
+      }
+      .dept-tab:hover { color: var(--gold-ink); }
+      .dept-tab.is-active { border-bottom-color: #2d7a8c; color: var(--gold-ink); }
+      .pdf-suggest-chips {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+        gap: 6px;
+        max-height: 196px;
+      }
+      .suggest-chip {
+        min-height: 44px;
+        padding: 6px 8px;
+        border: 2px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 700;
+        text-align: center;
+      }
+      .suggest-chip.has-sub {
+        grid-column: span 2;
+        text-align: left;
+        padding: 6px 10px;
+      }
+      .suggest-chip.is-added {
+        background: #2d7a8c;
+        border-color: #2d7a8c;
+        color: #ffffff;
+      }
+      html[data-theme="dark"] .suggest-chip.is-added {
+        background: #2d7a8c;
+        border-color: #2d7a8c;
+        color: #ffffff;
+      }
+
+      /* Selected Chips + Inline Input */
+      .codes-box {
+        border: none;
+        background: transparent;
+        padding: 0;
+        min-height: 48px;
+        gap: 8px;
+      }
+      .codes-box:focus-within {
+        border: none;
+        background: transparent;
+        box-shadow: none;
+      }
+      .chip {
+        min-height: 44px;
+        padding: 0 12px 0 14px;
+        border-radius: 10px;
+        background: #16171b;
+        border: 1px solid #16171b;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      html[data-theme="dark"] .chip {
+        background: #2d7a8c;
+        border-color: #2d7a8c;
+        color: #ffffff;
+      }
+      .chip-del {
+        background: rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+        width: 20px;
+        height: 20px;
+      }
+      .ci {
+        flex: 1 1 180px;
+        min-height: 48px;
+        padding: 0 14px;
+        border: 2px solid var(--line);
+        border-radius: 10px;
+        background: var(--bg);
+        font-size: 15px;
+      }
+      .ci:focus {
+        border-color: #2d7a8c;
+        background: var(--surface);
+      }
+
+      /* Build My Timetable Button */
+      .btn-primary {
+        min-height: 72px;
+        margin-top: 6px;
+        padding: 0 36px;
+        border: 2px solid var(--edge);
+        border-radius: 12px;
+        background: #2d7a8c;
+        color: #ffffff;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        box-shadow: 5px 5px 0 var(--edge);
+      }
+      html[data-theme="dark"] .btn-primary {
+        background: #2d7a8c;
+        border-color: #8fcbd8;
+        color: #ffffff;
+        box-shadow: 5px 5px 0 #8fcbd8;
+      }
+      .btn-primary:hover:not(:disabled) {
+        transform: translate(-2px, -2px);
+        box-shadow: 7px 7px 0 var(--edge);
+      }
+      html[data-theme="dark"] .studio-card .btn-primary:hover:not(:disabled) {
+        box-shadow: 7px 7px 0 #8fcbd8;
+      }
+      .btn-arrow {
+        position: static;
+        font-family: var(--display);
+        font-size: 24px;
+      }
+      .privacy-row {
+        margin: 18px clamp(22px, 2.5vw, 32px) clamp(22px, 2.5vw, 32px);
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+      }
+      .privacy-note { font-size: 14px; }
+      .privacy-note::before { display: none; }
+      .clear-saved {
+        min-height: 44px;
+        padding: 0 14px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--bg);
+        font-size: 14px;
+      }
+
+      /* Full-Width Dark "Three Steps" Band */
+      .how-card {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        opacity: 1;
+        transform: none;
+        margin: 24px calc(50% - 50vw) 0;
+        padding: 56px max(clamp(24px, 4vw, 56px), calc(50vw - 664px));
+        border: none;
+        border-radius: 0;
+        background: #16171b;
+        color: #ffffff;
+        box-shadow: none;
+      }
+      html[data-theme="dark"] .how-card {
+        border: none;
+        border-top: 1px solid #33373f;
+        border-bottom: 1px solid #33373f;
+        box-shadow: none;
+      }
+      .how-card .card-kicker { display: none; }
+      .how-card h2 {
+        margin: 0 0 36px;
+        font-size: clamp(44px, 5vw, 72px);
+        line-height: 1.02;
+        letter-spacing: -0.045em;
+      }
+      .how-card h2 br { display: none; }
+      .how-card .how-accent {
+        color: #8fcbd8;
+        margin-left: 10px;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 40px;
+        margin: 0;
+      }
+      .steps li {
+        display: block;
+        border-top: 3px solid #2d7a8c;
+        padding: 18px 0 0;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .steps li:hover { transform: none; }
+      .step-no {
+        font-size: 28px;
+        font-weight: 700;
+        color: #8fcbd8;
+      }
+      .steps strong {
+        margin: 10px 0 8px;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      .steps p {
+        font-size: 16px;
+        line-height: 1.55;
+        color: #c4c9d2;
+      }
+      .source-note { display: none; }
+
+      /* ── Results Redesign (PC) ─────────────────────────────────────────── */
+      #results { margin-top: 56px; }
+      .result-head {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 24px;
+        padding-bottom: 0;
+        border-bottom: none;
+        margin-bottom: 36px;
+      }
+      .result-kicker,
+      #rtitle { display: none; }
+      .rt-desktop {
+        display: block;
+        margin: 0;
+        font-family: var(--display);
+        font-weight: 800;
+        letter-spacing: -0.045em;
+        font-size: clamp(58px, 7vw, 108px);
+        line-height: 0.94;
+        color: var(--ink);
+      }
+      .rt-hl {
+        background: linear-gradient(transparent 66%, rgba(45, 122, 140, 0.42) 66%, rgba(45, 122, 140, 0.42) 90%, transparent 90%);
+      }
+      html[data-theme="dark"] .rt-hl {
+        background: linear-gradient(transparent 66%, rgba(45, 122, 140, 0.58) 66%, rgba(45, 122, 140, 0.58) 90%, transparent 90%);
+      }
+      .result-subrow {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 16px;
+        margin-top: 0;
+      }
+      .rmeta {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .abtns {
+        gap: 14px;
+        margin-left: 0;
+      }
+      .btn-o,
+      .btn-pdf {
+        height: auto;
+        min-height: 54px;
+        padding: 0 24px;
+        border: 2px solid var(--edge);
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 800;
+      }
+      .btn-o {
+        background: var(--surface);
+        color: var(--ink);
+      }
+      .btn-o:hover {
+        background: var(--surface-2);
+        color: var(--ink);
+      }
+      .btn-pdf {
+        background: #16171b;
+        color: #ffffff;
+        box-shadow: 5px 5px 0 #2d7a8c;
+      }
+      .btn-pdf:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 7px 7px 0 #2d7a8c;
+      }
+      html[data-theme="dark"] .btn-pdf {
+        background: #2d7a8c;
+        border-color: #8fcbd8;
+        color: #ffffff;
+        box-shadow: 5px 5px 0 #8fcbd8;
+      }
+
+      /* Split Boarding-Pass Next Examination Card */
+      .next-exam {
+        display: flex !important;
+        flex-wrap: nowrap;
+        padding: 0;
+        border: none;
+        border-radius: 24px;
+        background: #16171b;
+        color: #ffffff;
+        box-shadow: 12px 12px 0 #8fcbd8;
+        margin-bottom: 36px;
+        overflow: hidden;
+      }
+      html[data-theme="dark"] .next-exam {
+        border: 1px solid #33373f;
+        box-shadow: 12px 12px 0 #2d7a8c;
+      }
+      .next-exam[style*="display:none"],
+      .next-exam[style*="display: none"] {
+        display: none !important;
+      }
+      .next-main {
+        flex: 999 1 540px;
+        min-width: 0;
+        padding: 36px clamp(24px, 3vw, 44px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 14px;
+      }
+      .next-kicker-row { margin-bottom: 0; }
+      .next-kicker {
+        font-size: 13px;
+        color: #8fcbd8;
+        letter-spacing: 0.04em;
+      }
+      .next-countdown { display: none !important; }
+      .next-grid { display: block; }
+      .next-grid .nd { display: none; }
+      .nc {
+        font-size: clamp(56px, 7.5vw, 118px);
+        line-height: 1;
+        letter-spacing: -0.03em;
+      }
+      .nt {
+        margin-top: 8px;
+        font-size: 24px;
+        font-weight: 500;
+        color: #ffffff;
+      }
+      .next-meta-inline {
+        display: block;
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 15px;
+        border-top: 2px dashed #454a55;
+        padding-top: 18px;
+        color: #c4c9d2;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+      }
+      .next-stub {
+        flex: 0 0 296px;
+        box-sizing: border-box;
+        background: #2d7a8c;
+        color: #ffffff;
+        border-left: 3px dashed var(--bg);
+        padding: 36px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .ns-kicker {
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 13px;
+        letter-spacing: 0.04em;
+      }
+      .ns-num {
+        font-family: var(--display);
+        font-weight: 800;
+        letter-spacing: -0.045em;
+        font-size: 128px;
+        line-height: 0.95;
+        font-variant-numeric: tabular-nums;
+      }
+      .ns-sub {
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 15px;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+      }
+
+      /* 4-Column Stat Strip (accent top rule) */
+      .stat-strip {
+        gap: 28px;
+        margin-bottom: 36px;
+      }
+      .stat-tile {
+        padding: 14px 0 0;
+        border: none;
+        border-top: 4px solid #2d7a8c;
+        border-radius: 0;
+        background: transparent;
+      }
+      html[data-theme="dark"] .stat-tile {
+        border: none;
+        border-top: 4px solid #2d7a8c;
+        box-shadow: none;
+      }
+      .stat-tile.has-alert {
+        border-top-color: var(--danger);
+        background: transparent;
+      }
+      .stat-tile.has-warn {
+        border-top-color: var(--warn);
+        background: transparent;
+      }
+      .stat-tile span {
+        font-size: 12px;
+        letter-spacing: 0.04em;
+      }
+      .stat-tile strong {
+        margin-top: 4px;
+        font-family: var(--display);
+        font-size: 46px;
+        font-weight: 800;
+        letter-spacing: -0.045em;
+        line-height: 1.05;
+      }
+
+      /* Chronological Timeline Cards (replaces wide table on PC) */
+      .tw { display: none; }
+      .timeline-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .tl-card {
+        display: flex;
+        flex-wrap: nowrap;
+        background: var(--surface);
+        border: 2px solid var(--edge);
+        border-radius: 18px;
+        overflow: hidden;
+        transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
+        animation: row-in 0.38s var(--ease) both;
+        animation-delay: calc(min(var(--row-i, 0), 10) * 38ms + 120ms);
+      }
+      .tl-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 26px -18px rgba(22, 23, 27, 0.32);
+      }
+      .tl-card.is-clash { border-color: var(--danger); background: var(--danger-soft); }
+      .tl-card.is-tight { border-color: var(--warn); background: var(--warn-soft); }
+      .tl-date {
+        flex: 0 0 150px;
+        background: #16171b;
+        color: #ffffff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 18px 0;
+      }
+      .tl-dow {
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 13px;
+        color: #8fcbd8;
+        text-transform: uppercase;
+      }
+      .tl-day {
+        font-family: var(--display);
+        font-weight: 800;
+        letter-spacing: -0.045em;
+        font-size: 66px;
+        line-height: 1;
+      }
+      .tl-my {
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 13px;
+        text-transform: uppercase;
+      }
+      .tl-info {
+        flex: 1 1 320px;
+        min-width: 0;
+        padding: 22px 28px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+      }
+      .tl-code {
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 30px;
+        line-height: 1.1;
+        color: var(--ink);
+      }
+      .tl-title {
+        font-size: 18px;
+        color: var(--muted);
+        line-height: 1.35;
+      }
+      .tl-when {
+        flex: 0 0 340px;
+        padding: 22px 28px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
+      }
+      .tl-time {
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 24px;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .tl-venue {
+        font-weight: 800;
+        font-size: 15px;
+        color: var(--ink);
+      }
+      .tl-gap {
+        margin-left: 74px;
+        border-left: 3px dashed #2d7a8c;
+        padding: 14px 0 14px 24px;
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .tl-gap.is-tight { border-left-color: var(--warn); color: var(--warn); }
+      .tl-gap.is-clash { border-left-color: var(--danger); color: var(--danger); }
+      .tl-empty {
+        padding: 36px;
+        border: 2px dashed var(--line);
+        border-radius: 18px;
+        text-align: center;
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      /* Footer */
+      .site-foot {
+        margin-top: 0;
+        padding: 28px 0;
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0;
+      }
+      body.has-results .site-foot { margin-top: 56px; }
+    }
+
+    @media (min-width: 701px) and (max-width: 1120px) {
+      .desktop-hero-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+      .studio-card { grid-column: 1; grid-row: 2; }
+      .how-card { grid-column: 1; grid-row: 3; }
+      .steps { grid-template-columns: 1fr; gap: 28px; }
+      .next-exam { flex-direction: column; }
+      .next-stub {
+        flex: 0 0 auto;
+        border-left: none;
+        border-top: 3px dashed var(--bg);
+      }
+      .tl-card { flex-wrap: wrap; }
+      .tl-when { flex: 1 1 260px; padding-top: 0; }
+      .result-subrow { align-items: flex-start; }
     }
   </style>
 </head>
@@ -2553,6 +3513,7 @@
 
 <div class="shell">
   <main>
+    <div class="desktop-hero-grid">
     <section class="hero">
       <div>
         <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Exam season, composed</p>
@@ -2573,11 +3534,14 @@
         <div class="orbit-frame" aria-hidden="true"></div>
         <div class="ticket-tilt" id="ticket-tilt">
           <article class="ticket" id="preview-ticket" role="button" tabindex="0" aria-label="Click to cycle sample exam preview cards">
-            <div class="ticket-band"><span>Exam Pass · Preview</span><span>2026 Edition</span></div>
+            <div class="ticket-band"><span>Exam Pass · Preview</span><span>Sem 1 · 2026/2027</span></div>
             <div class="ticket-body">
-              <div class="ticket-kicker" id="pk-kicker">Next paper</div>
-              <div class="ticket-code" id="pk-code">DCIT 204</div>
-              <div class="ticket-title" id="pk-title">Data Structures &amp; Algorithm I</div>
+              <div>
+                <div class="ticket-kicker" id="pk-kicker">Next paper</div>
+                <div class="ticket-code" id="pk-code">DCIT 204</div>
+                <div class="ticket-title" id="pk-title">Data Structures &amp; Algorithm I</div>
+              </div>
+              <div class="ticket-pc-meta" id="pk-pc-meta">Mon, 31 Aug · 7:30 AM<br>Main Hall B</div>
             </div>
             <div class="ticket-perf" aria-hidden="true"></div>
             <div class="ticket-foot">
@@ -2637,6 +3601,7 @@
                 <span id="pdf-suggest-label">Loading current timetable…</span>
                 <input type="search" class="pdf-suggest-filter" id="pdf-suggest-filter" placeholder="Filter codes…" aria-label="Filter available course codes" />
               </div>
+              <div class="dept-tabs" id="dept-tabs" role="group" aria-label="Filter by department"></div>
               <div class="pdf-suggest-chips" id="pdf-suggest-chips"></div>
             </div>
           </div>
@@ -2669,7 +3634,7 @@
       <aside class="how-card">
         <div>
           <div class="card-kicker">How it works</div>
-          <h2>Three steps.<br>Zero guesswork.</h2>
+          <h2>Three steps.<br><span class="how-accent">Zero guesswork.</span></h2>
           <ol class="steps">
             <li>
               <span class="step-no">01</span>
@@ -2688,6 +3653,7 @@
         <div class="source-note"><span class="source-dot" aria-hidden="true"></span>Synced to STS · GMT / UTC+0</div>
       </aside>
     </section>
+    </div>
 
     <section id="results-skeleton" aria-hidden="true">
       <div class="skel-stats">
@@ -2736,6 +3702,7 @@
         <div class="result-head-top">
           <div class="result-kicker">Your schedule</div>
           <h2 class="rt" id="rtitle">Your personal timetable</h2>
+          <h2 class="rt-desktop" id="rtitle-desktop"></h2>
         </div>
         <div class="result-subrow">
           <p class="rmeta" id="rmeta"></p>
@@ -2755,20 +3722,28 @@
       </div>
 
       <div class="next-exam" id="nex" style="display:none">
-        <div class="next-kicker-row">
-          <div class="next-kicker">Next examination</div>
-          <div class="next-countdown" id="next-countdown" style="display:none"></div>
+        <div class="next-main">
+          <div class="next-kicker-row">
+            <div class="next-kicker">Next examination</div>
+            <div class="next-countdown" id="next-countdown" style="display:none"></div>
+          </div>
+          <div class="next-grid">
+            <div>
+              <div class="nc" id="nec"></div>
+              <div class="nt" id="net"></div>
+            </div>
+            <div class="nd">
+              <div class="ndi"><span>Date</span><strong id="ned"></strong></div>
+              <div class="ndi"><span>Time</span><strong id="nem"></strong></div>
+              <div class="ndi"><span>Venue / Mode</span><strong id="nev"></strong></div>
+            </div>
+          </div>
+          <div class="next-meta-inline" id="next-meta-inline"></div>
         </div>
-        <div class="next-grid">
-          <div>
-            <div class="nc" id="nec"></div>
-            <div class="nt" id="net"></div>
-          </div>
-          <div class="nd">
-            <div class="ndi"><span>Date</span><strong id="ned"></strong></div>
-            <div class="ndi"><span>Time</span><strong id="nem"></strong></div>
-            <div class="ndi"><span>Venue / Mode</span><strong id="nev"></strong></div>
-          </div>
+        <div class="next-stub" aria-hidden="true">
+          <span class="ns-kicker" id="ns-kicker">STARTS IN</span>
+          <span class="ns-num" id="ns-num">—</span>
+          <span class="ns-sub" id="ns-sub">DAYS · 0 HOURS</span>
         </div>
       </div>
 
@@ -2782,6 +3757,7 @@
           <tbody id="tb"></tbody>
         </table>
       </div>
+      <ol class="timeline-list" id="timeline-list" aria-label="Chronological exam timeline"></ol>
 
       <div id="nfs">
         <div class="rt">Courses not found</div>
@@ -3189,6 +4165,7 @@
   var THEME_KEY = "orchestra_theme_v5";
   var detectedPdfCourses = [];
   var courseTitlesMap = {};
+  var activeDept = "All";
   var publishedTitle = "Official Examination Timetable";
   var countdownTimer = null;
   var activeNextExamDate = null;
@@ -3457,6 +4434,37 @@
     });
   }
 
+  function renderDeptTabs() {
+    var container = document.getElementById("dept-tabs");
+    if (!container || !detectedPdfCourses.length) return;
+    var counts = {};
+    detectedPdfCourses.forEach(function (code) {
+      var m = String(code || "").match(/^[A-Z]{2,6}/);
+      if (m) counts[m[0]] = (counts[m[0]] || 0) + 1;
+    });
+    var preferred = ["ACCT", "DCIT", "ECON", "FINC", "MATH", "POLI", "PSYC", "SOCI", "STAT", "UGBS"];
+    var picked = preferred.filter(function (p) { return counts[p]; });
+    Object.keys(counts).sort().forEach(function (p) {
+      if (picked.length < 14 && picked.indexOf(p) === -1) picked.push(p);
+    });
+    var tabs = ["All"].concat(picked.sort());
+    container.innerHTML = "";
+    tabs.forEach(function (name) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dept-tab" + (activeDept === name ? " is-active" : "");
+      btn.setAttribute("aria-pressed", String(activeDept === name));
+      btn.textContent = name;
+      btn.addEventListener("mousedown", function (event) { event.preventDefault(); });
+      btn.addEventListener("click", function () {
+        activeDept = name;
+        renderDeptTabs();
+        renderSuggestChips();
+      });
+      container.appendChild(btn);
+    });
+  }
+
   function renderSuggestChips(overrideFilter) {
     var filterEl = document.getElementById("pdf-suggest-filter");
     var rawFilter = (typeof overrideFilter === "string") ? overrideFilter : (filterEl ? filterEl.value : "");
@@ -3467,7 +4475,9 @@
     var label = document.getElementById("pdf-suggest-label");
     wrap.innerHTML = "";
     var matchedByTitle = false;
+    var useDept = !filterText && activeDept !== "All";
     var list = detectedPdfCourses.filter(function (code) {
+      if (useDept && code.indexOf(activeDept) !== 0) return false;
       if (!filterText) return true;
       if (code.indexOf(filterCode) !== -1) return true;
       var title = String(courseTitlesMap[code] || "").toLowerCase();
@@ -3477,10 +4487,12 @@
     if (label && detectedPdfCourses.length) {
       label.textContent = filterText
         ? list.length + " matching \"" + trimmed + "\" · click to add"
-        : detectedPdfCourses.length + " courses ready · click to add";
+        : (useDept
+          ? list.length + " " + activeDept + " courses · click to add"
+          : detectedPdfCourses.length + " courses ready · click to add");
     }
     if (!list.length) {
-      wrap.innerHTML = '<span style="font-size:.74rem;color:var(--muted)">No matching courses found — try a code or title word.</span>';
+      wrap.innerHTML = '<span style="font-size:.74rem;color:var(--muted);grid-column:1/-1">No matching courses found — try a code or title word.</span>';
       return;
     }
     list.slice(0, 96).forEach(function (code) {
@@ -3538,6 +4550,7 @@
         });
       }
       label.textContent = detectedPdfCourses.length + " courses ready · click to add";
+      renderDeptTabs();
       renderSuggestChips();
     } catch (err) {
       label.textContent = "Type your course codes below";
@@ -3741,18 +4754,50 @@
 
   function updateCountdown() {
     var pill = document.getElementById("next-countdown");
-    if (!pill || !activeNextExamDate) { if (pill) pill.style.display = "none"; return; }
+    var nsNum = document.getElementById("ns-num");
+    var nsSub = document.getElementById("ns-sub");
+    var nsKick = document.getElementById("ns-kicker");
+    if (!pill || !activeNextExamDate) {
+      if (pill) pill.style.display = "none";
+      if (nsNum) nsNum.textContent = "—";
+      if (nsSub) nsSub.textContent = "";
+      return;
+    }
     var diffMs = activeNextExamDate.getTime() - Date.now();
     pill.style.display = "inline-flex";
-    if (diffMs <= 0 && diffMs > -2 * 3600000) { pill.textContent = "In progress"; return; }
-    if (diffMs <= 0) { pill.style.display = "none"; return; }
+    if (diffMs <= 0 && diffMs > -2 * 3600000) {
+      pill.textContent = "In progress";
+      if (nsKick) nsKick.textContent = "STATUS";
+      if (nsNum) nsNum.textContent = "NOW";
+      if (nsSub) nsSub.textContent = "IN PROGRESS";
+      return;
+    }
+    if (diffMs <= 0) {
+      pill.style.display = "none";
+      if (nsKick) nsKick.textContent = "STATUS";
+      if (nsNum) nsNum.textContent = "—";
+      if (nsSub) nsSub.textContent = "COMPLETED";
+      return;
+    }
     var totalMins = Math.floor(diffMs / 60000);
     var days = Math.floor(totalMins / 1440);
     var hrs = Math.floor((totalMins % 1440) / 60);
     var mins = totalMins % 60;
-    if (days > 0) pill.textContent = "In " + days + "d · " + hrs + "h";
-    else if (hrs > 0) pill.textContent = "In " + hrs + "h · " + mins + "m";
-    else pill.textContent = "In " + Math.max(1, mins) + "m";
+    if (nsKick) nsKick.textContent = "STARTS IN";
+    if (days > 0) {
+      pill.textContent = "In " + days + "d · " + hrs + "h";
+      if (nsNum) nsNum.textContent = String(days);
+      if (nsSub) nsSub.textContent = (days === 1 ? "DAY" : "DAYS") + " · " + hrs + (hrs === 1 ? " HOUR" : " HOURS");
+    } else if (hrs > 0) {
+      pill.textContent = "In " + hrs + "h · " + mins + "m";
+      if (nsNum) nsNum.textContent = String(hrs);
+      if (nsSub) nsSub.textContent = (hrs === 1 ? "HOUR" : "HOURS") + " · " + mins + " MINS";
+    } else {
+      var m = Math.max(1, mins);
+      pill.textContent = "In " + m + "m";
+      if (nsNum) nsNum.textContent = String(m);
+      if (nsSub) nsSub.textContent = m === 1 ? "MINUTE" : "MINUTES";
+    }
   }
 
   function startCountdown(targetDate) {
@@ -3831,13 +4876,19 @@
     // Stat Strip
     document.getElementById("st-total").textContent = entries.length;
     var parsedDates = entries.map(parseExamDateObj).filter(Boolean).sort(function (a, b) { return a - b; });
+    var spanLabel = "TBA";
     if (parsedDates.length >= 2) {
       var spanDays = Math.max(1, Math.round((parsedDates[parsedDates.length - 1] - parsedDates[0]) / 86400000) + 1);
-      document.getElementById("st-span").textContent = spanDays + " days";
+      spanLabel = spanDays + " days";
     } else if (parsedDates.length === 1) {
-      document.getElementById("st-span").textContent = "1 day";
-    } else {
-      document.getElementById("st-span").textContent = "TBA";
+      spanLabel = "1 day";
+    }
+    document.getElementById("st-span").textContent = spanLabel;
+
+    var rtDesktop = document.getElementById("rtitle-desktop");
+    if (rtDesktop) {
+      var paperWord = entries.length === 1 ? "paper" : "papers";
+      rtDesktop.innerHTML = esc(entries.length + " " + paperWord + ".") + '<br><span class="rt-hl">' + esc(spanLabel + ".") + "</span>";
     }
 
     var now = new Date();
@@ -3848,6 +4899,7 @@
       if (examDate && examDate >= now) { nextExam = entries[i]; nextExamDt = examDate; break; }
     }
     var nextCard = document.getElementById("nex");
+    var nextMetaInline = document.getElementById("next-meta-inline");
     if (nextExam) {
       nextCard.style.display = "block";
       document.getElementById("nec").textContent = nextExam.course_code;
@@ -3855,10 +4907,14 @@
       document.getElementById("ned").textContent = nextExam.exam_date || "—";
       document.getElementById("nem").textContent = nextExam.exam_time || "—";
       document.getElementById("nev").textContent = nextExam.venue || "To be determined";
+      if (nextMetaInline) {
+        nextMetaInline.textContent = [nextExam.exam_date || "—", nextExam.exam_time || "—", nextExam.venue || "To be determined"].join(" · ");
+      }
       document.getElementById("st-next").textContent = nextExam.course_code;
       startCountdown(nextExamDt);
     } else {
       nextCard.style.display = "none";
+      if (nextMetaInline) nextMetaInline.textContent = "";
       document.getElementById("st-next").textContent = "—";
       startCountdown(null);
     }
@@ -3905,20 +4961,31 @@
     }
 
     var tbody = document.getElementById("tb");
+    var tlList = document.getElementById("timeline-list");
     tbody.innerHTML = "";
+    if (tlList) tlList.innerHTML = "";
+    var monthsShort = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    var daysShort = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+
     if (!entries.length) {
       tbody.innerHTML = '<tr><td colspan="5" class="empty-cell">No matching examinations were found for these course codes.</td></tr>';
+      if (tlList) tlList.innerHTML = '<li class="tl-empty">No matching examinations were found for these course codes.</li>';
     } else {
       var prevDt = null;
       entries.forEach(function (entry, idx) {
         var currDt = parseExamDateObj(entry);
-        if (idx > 0 && prevDt && currDt) {
-          var gap = formatGapBetween(prevDt, currDt);
-          if (gap) {
-            var gapRow = document.createElement("tr");
-            gapRow.className = "gap-row";
-            gapRow.innerHTML = '<td colspan="5"><span class="gap-pill ' + gap.cls + '">' + esc(gap.text) + "</span></td>";
-            tbody.appendChild(gapRow);
+        var gap = (idx > 0 && prevDt && currDt) ? formatGapBetween(prevDt, currDt) : null;
+        if (gap) {
+          var gapRow = document.createElement("tr");
+          gapRow.className = "gap-row";
+          gapRow.innerHTML = '<td colspan="5"><span class="gap-pill ' + gap.cls + '">' + esc(gap.text) + "</span></td>";
+          tbody.appendChild(gapRow);
+
+          if (tlList) {
+            var gapLi = document.createElement("li");
+            gapLi.className = "tl-gap" + (gap.cls ? " " + gap.cls : "");
+            gapLi.textContent = (gap.cls === "is-clash" ? "! " : "↓ ") + gap.text;
+            tlList.appendChild(gapLi);
           }
         }
         prevDt = currDt;
@@ -3936,6 +5003,24 @@
           '<td class="td-title" data-label="Title">' + esc(entry.course_title || "—") + "</td>" +
           '<td class="td-venue" data-label="Venue / Mode">' + formatVenueCell(entry, idx) + "</td>";
         tbody.appendChild(row);
+
+        if (tlList) {
+          var card = document.createElement("li");
+          card.className = "tl-card" + (flag === "clash" ? " is-clash" : (flag === "tight" ? " is-tight" : ""));
+          card.style.setProperty("--row-i", idx);
+          var dow = currDt ? daysShort[currDt.getDay()] : "TBA";
+          var dayNum = currDt ? String(currDt.getDate()).padStart(2, "0") : "—";
+          var monYr = currDt ? (monthsShort[currDt.getMonth()] + " " + currDt.getFullYear()) : "DATE";
+          var vHtml = formatVenueCell(entry, "t" + idx);
+          var badgeHtml = flag === "clash"
+            ? '<span class="row-flag is-clash" style="align-self:flex-start">Clash</span>'
+            : (flag === "tight" ? '<span class="row-flag is-tight" style="align-self:flex-start">Tight gap</span>' : "");
+          card.innerHTML =
+            '<div class="tl-date"><span class="tl-dow">' + esc(dow) + '</span><span class="tl-day">' + esc(dayNum) + '</span><span class="tl-my">' + esc(monYr) + "</span></div>" +
+            '<div class="tl-info"><span class="tl-code">' + esc(entry.course_code) + '</span><span class="tl-title">' + esc(entry.course_title || "—") + "</span>" + badgeHtml + "</div>" +
+            '<div class="tl-when"><span class="tl-time">' + esc(entry.exam_time || "—") + '</span><div class="tl-venue">' + vHtml + "</div></div>";
+          tlList.appendChild(card);
+        }
       });
     }
 
@@ -4129,6 +5214,8 @@
         document.getElementById("pk-date").textContent = s.date;
         document.getElementById("pk-time").textContent = s.time;
         document.getElementById("pk-venue").textContent = s.venue;
+        var pcMeta = document.getElementById("pk-pc-meta");
+        if (pcMeta) pcMeta.innerHTML = esc(s.date + " · " + s.time) + "<br>" + esc(s.venue);
       }, 130);
       dots.forEach(function (dot, i) { dot.classList.toggle("active", i === current); });
     }
