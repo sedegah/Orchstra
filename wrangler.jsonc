@@ -1,9 +1,15 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "orchestra",
+  "main": "./cloudflare/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./cloudflare/public",
+    "binding": "ASSETS",
     "not_found_handling": "single-page-application"
+  },
+  "vars": {
+    "ALERT_EMAIL_TO": "sedkim370@gmail.com",
+    "ALERT_EMAIL_FROM": "Orchestra Alerts <onboarding@resend.dev>"
   }
 }

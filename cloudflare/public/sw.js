@@ -1,7 +1,9 @@
-const CACHE_NAME = "orchestra-cf-v7";
+const CACHE_NAME = "orchestra-cf-v8";
 const PRECACHE_URLS = [
   "/",
   "/timetable.json",
+  "/fonts/BricolageGrotesque-Regular.ttf",
+  "/fonts/BricolageGrotesque-Bold.ttf",
   "/manifest.webmanifest",
   "/pwa/icon-192.png",
   "/pwa/icon-512.png",

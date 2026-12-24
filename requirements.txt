@@ -4,4 +4,5 @@ djangorestframework==3.18.3
 django-cors-headers==4.9.0
 beautifulsoup4==4.15.0
 pypdf==7.4.2
+reportlab==5.2.0
 gunicorn>=21.2.0,<24; sys_platform != "win32"

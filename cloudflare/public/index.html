@@ -2653,12 +2653,45 @@
     return _cfPublishedPromise;
   }
 
-  function buildClientPdf(title, entries) {
+  var _bricolageFontsPromise = null;
+  function _arrayBufferToBase64(buf) {
+    var bytes = new Uint8Array(buf);
+    var chunk = 0x8000;
+    var parts = [];
+    for (var i = 0; i < bytes.length; i += chunk) {
+      parts.push(String.fromCharCode.apply(null, bytes.subarray(i, i + chunk)));
+    }
+    return btoa(parts.join(""));
+  }
+  function loadBricolageFonts() {
+    if (_bricolageFontsPromise) return _bricolageFontsPromise;
+    _bricolageFontsPromise = Promise.all([
+      fetch("/fonts/BricolageGrotesque-Regular.ttf").then(function (r) { if (!r.ok) throw new Error("font"); return r.arrayBuffer(); }),
+      fetch("/fonts/BricolageGrotesque-Bold.ttf").then(function (r) { if (!r.ok) throw new Error("font"); return r.arrayBuffer(); })
+    ]).then(function (arr) {
+      return { regular: _arrayBufferToBase64(arr[0]), bold: _arrayBufferToBase64(arr[1]) };
+    });
+    return _bricolageFontsPromise;
+  }
+
+  async function buildClientPdf(title, entries) {
     if (!window.jspdf || !window.jspdf.jsPDF) {
       window.print();
       return null;
     }
     var doc = new window.jspdf.jsPDF({ unit: "pt", format: "a4" });
+    var F = "helvetica";
+    try {
+      var fonts = await loadBricolageFonts();
+      doc.addFileToVFS("BricolageGrotesque-Regular.ttf", fonts.regular);
+      doc.addFont("BricolageGrotesque-Regular.ttf", "Bricolage", "normal");
+      doc.addFileToVFS("BricolageGrotesque-Bold.ttf", fonts.bold);
+      doc.addFont("BricolageGrotesque-Bold.ttf", "Bricolage", "bold");
+      F = "Bricolage";
+    } catch (err) {
+      throw new Error("Could not load Bricolage Grotesque font for PDF.");
+    }
+    doc.setFont(F, "normal");
     var pw = doc.internal.pageSize.getWidth();
     var ph = doc.internal.pageSize.getHeight();
     var m = 32;
@@ -2689,21 +2722,22 @@
       doc.setLineWidth(3);
       doc.roundedRect(m + 7, 33, 12, 12, 4.9, 4.9, "S");
 
-      doc.setFont("helvetica", "bold");
+      doc.setFont(F, "bold");
       doc.setFontSize(13.5);
       doc.setTextColor(20, 22, 26);
       doc.text("Orchestra", m + 34, 38);
-      doc.setFont("courier", "normal");
+      doc.setFont(F, "bold");
       doc.setFontSize(6.2);
       doc.setTextColor(94, 101, 114);
       doc.text("PERSONAL EXAM TIMETABLE", m + 34, 48);
 
       var meta = String(title || "Timetable").slice(0, 32) + "  |  " + nowStr + (totalPages > 1 ? "  |  " + pageNum + "/" + totalPages : "");
-      doc.setFontSize(6.8);
+      doc.setFont(F, "normal");
+      doc.setFontSize(7.0);
       doc.text(meta, pw - m, 41, { align: "right" });
 
       // Quiet footer
-      doc.setFont("helvetica", "normal");
+      doc.setFont(F, "normal");
       doc.setFontSize(6.8);
       doc.setTextColor(94, 101, 114);
       doc.text("Orchestra  |  Always confirm final dates, times, and venues on official notice boards.", m, ph - 16);
@@ -2737,18 +2771,18 @@
       doc.roundedRect(m, y, cw, ch, 11, 11, "FD");
 
       var e = nextInfo.entry;
-      doc.setFont("courier", "bold");
-      doc.setFontSize(6.5);
+      doc.setFont(F, "bold");
+      doc.setFontSize(6.6);
       doc.setTextColor(140, 208, 226);
       doc.text("NEXT EXAMINATION", m + 20, y + 22);
 
-      doc.setFont("courier", "bold");
+      doc.setFont(F, "bold");
       doc.setFontSize(26);
       doc.setTextColor(255, 255, 255);
       doc.text(String(e.course_code || ""), m + 20, y + 54);
 
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(8.6);
+      doc.setFont(F, "normal");
+      doc.setFontSize(8.8);
       doc.setTextColor(157, 165, 178);
       var tl = String(e.course_title || "");
       if (tl.length > 42) tl = tl.slice(0, 40) + "...";
@@ -2758,14 +2792,14 @@
         var bw = Math.max(62, nextInfo.cd.length * 4.5 + 18);
         doc.setFillColor(59, 147, 169);
         doc.roundedRect(m + cw - 20 - bw, y + 11, bw, 17, 4, 4, "F");
-        doc.setFont("courier", "bold");
-        doc.setFontSize(6.6);
+        doc.setFont(F, "bold");
+        doc.setFontSize(6.8);
         doc.setTextColor(20, 22, 26);
         doc.text(nextInfo.cd, m + cw - 20 - bw / 2, y + 22, { align: "center" });
       }
 
       var boxY = y + 39, boxH = 37, gap = 7;
-      var wD = 88, wT = 62, wV = 112;
+      var wD = 88, wT = 62, wV = 116;
       var vx = m + cw - 20 - wV;
       var tx = vx - gap - wT;
       var dx = tx - gap - wD;
@@ -2779,12 +2813,12 @@
         doc.setDrawColor(49, 54, 64);
         doc.setLineWidth(0.8);
         doc.roundedRect(b[0], boxY, b[1], boxH, 6, 6, "FD");
-        doc.setFont("courier", "bold");
-        doc.setFontSize(5.4);
+        doc.setFont(F, "bold");
+        doc.setFontSize(5.5);
         doc.setTextColor(140, 208, 226);
         doc.text(b[2], b[0] + 8, boxY + 12);
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(7.3);
+        doc.setFont(F, "bold");
+        doc.setFontSize(7.4);
         doc.setTextColor(255, 255, 255);
         doc.text(b[3], b[0] + 8, boxY + 27);
       });
@@ -2793,8 +2827,8 @@
     }
 
     // Pre-measure rows for accurate rounded card heights + pagination
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.5);
+    doc.setFont(F, "normal");
+    doc.setFontSize(7.6);
     var measured = entries.map(function (e) {
       var tl = doc.splitTextToSize(String(e.course_title || "-"), cols[3].w - 10).slice(0, 3);
       var vl = doc.splitTextToSize(String(e.venue || "TBD"), cols[4].w - 8).slice(0, 3);
@@ -2847,14 +2881,14 @@
       doc.setFillColor(43, 122, 142);
       doc.rect(m, y + headerH, cw, 2, "F");
 
-      doc.setFont("courier", "bold");
-      doc.setFontSize(6.2);
+      doc.setFont(F, "bold");
+      doc.setFontSize(6.4);
       doc.setTextColor(140, 208, 226);
       cols.forEach(function (c) { doc.text(c.label, c.x, y + 17); });
 
       var ry = y + headerH + 2;
       if (!bucket.length) {
-        doc.setFont("helvetica", "normal");
+        doc.setFont(F, "normal");
         doc.setFontSize(8.5);
         doc.setTextColor(94, 101, 114);
         doc.text("No matching examinations were found.", m + 14, ry + 24);
@@ -2865,28 +2899,28 @@
             doc.rect(m + 1, ry, cw - 2, 0.6, "F");
           }
           var midY = ry + r.rh / 2 + 2.5;
-          doc.setFont("helvetica", "bold");
-          doc.setFontSize(7.6);
+          doc.setFont(F, "bold");
+          doc.setFontSize(7.8);
           doc.setTextColor(20, 22, 26);
           doc.text(String(r.e.exam_date || "-").slice(0, 18), cols[0].x, midY);
-          doc.setFont("courier", "normal");
-          doc.setFontSize(7.4);
+          doc.setFont(F, "bold");
+          doc.setFontSize(7.6);
           doc.setTextColor(43, 122, 142);
           doc.text(String(r.e.exam_time || "-").slice(0, 9), cols[1].x, midY);
-          doc.setFont("courier", "bold");
-          doc.setFontSize(7.7);
+          doc.setFont(F, "bold");
+          doc.setFontSize(7.9);
           doc.setTextColor(20, 22, 26);
           doc.text(String(r.e.course_code || "").slice(0, 11), cols[2].x, midY);
 
           var ty0 = ry + (r.rh - (r.tl.length - 1) * 10.5) / 2 + 2.5;
-          doc.setFont("helvetica", "normal");
-          doc.setFontSize(7.5);
+          doc.setFont(F, "normal");
+          doc.setFontSize(7.6);
           doc.setTextColor(43, 48, 56);
           r.tl.forEach(function (line, li) { doc.text(line, cols[3].x, ty0 + li * 10.5); });
 
           var vy0 = ry + (r.rh - (r.vl.length - 1) * 10.5) / 2 + 2.5;
-          doc.setFont("helvetica", "bold");
-          doc.setFontSize(7.3);
+          doc.setFont(F, "bold");
+          doc.setFontSize(7.4);
           doc.setTextColor(20, 22, 26);
           r.vl.forEach(function (line, li) { doc.text(line, cols[4].x, vy0 + li * 10.5); });
           ry += r.rh;
@@ -3558,7 +3592,7 @@
     button.disabled = true;
     try {
       var title = (lastPay && lastPay.index_number) ? lastPay.index_number : publishedTitle;
-      var doc = buildClientPdf(title, lastEntries);
+      var doc = await buildClientPdf(title, lastEntries);
       if (doc) doc.save("orchestra-personal-timetable.pdf");
     } catch (err) {
       showErr("PDF error: " + err.message);

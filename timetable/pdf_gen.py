@@ -1,36 +1,35 @@
+"""Orchestra PDF generator using embedded Bricolage Grotesque TTF fonts."""
 import io
 from datetime import datetime
+from pathlib import Path
+
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.pdfgen import canvas
+
+FONT_DIR = Path(__file__).resolve().parent / "data" / "fonts"
+_FONTS_REGISTERED = False
 
 
-def _esc(s: str) -> str:
-    return (
-        str(s or "")
-        .replace("\\", "\\\\")
-        .replace("(", "\\(")
-        .replace(")", "\\)")
-        .replace("\r", " ")
-        .replace("\n", " ")
-    )
-
-
-def _hex_rgb(h: str) -> tuple[float, float, float]:
-    h = h.lstrip("#")
-    return (int(h[0:2], 16) / 255.0, int(h[2:4], 16) / 255.0, int(h[4:6], 16) / 255.0)
-
-
-def _rounded_rect_path(x: float, y: float, w: float, h: float, r: float) -> str:
-    k = 0.55228475 * r
-    return (
-        f"{x + r:.2f} {y:.2f} m "
-        f"{x + w - r:.2f} {y:.2f} l "
-        f"{x + w - r + k:.2f} {y:.2f} {x + w:.2f} {y + r - k:.2f} {x + w:.2f} {y + r:.2f} c "
-        f"{x + w:.2f} {y + h - r:.2f} l "
-        f"{x + w:.2f} {y + h - r + k:.2f} {x + w - r + k:.2f} {y + h:.2f} {x + w - r:.2f} {y + h:.2f} c "
-        f"{x + r:.2f} {y + h:.2f} l "
-        f"{x + r - k:.2f} {y + h:.2f} {x:.2f} {y + h - r + k:.2f} {x:.2f} {y + h - r:.2f} c "
-        f"{x:.2f} {y + r:.2f} l "
-        f"{x:.2f} {y + r - k:.2f} {x + r - k:.2f} {y:.2f} {x + r:.2f} {y:.2f} c h\n"
-    )
+def _ensure_fonts():
+    global _FONTS_REGISTERED
+    if _FONTS_REGISTERED:
+        return
+    reg_path = FONT_DIR / "BricolageGrotesque-Regular.ttf"
+    bold_path = FONT_DIR / "BricolageGrotesque-Bold.ttf"
+    if reg_path.is_file() and bold_path.is_file():
+        pdfmetrics.registerFont(TTFont("Bricolage", str(reg_path)))
+        pdfmetrics.registerFont(TTFont("Bricolage-Bold", str(bold_path)))
+        pdfmetrics.registerFontFamily(
+            "Bricolage",
+            normal="Bricolage",
+            bold="Bricolage-Bold",
+            italic="Bricolage",
+            boldItalic="Bricolage-Bold",
+        )
+        _FONTS_REGISTERED = True
 
 
 def _parse_dt(entry: dict):
@@ -62,15 +61,16 @@ def _pick_next_exam(entries: list[dict]):
     return (entries[0], "") if entries else (None, "")
 
 
-def _wrap_text(text: str, max_chars: int) -> list[str]:
-    words = str(text or "").split()
+def _wrap_width(text: str, font_name: str, font_size: float, max_width: float) -> list[str]:
+    words = str(text or "-").split()
     if not words:
         return ["-"]
     lines = []
     cur = words[0]
     for w in words[1:]:
-        if len(cur) + 1 + len(w) <= max_chars:
-            cur += " " + w
+        cand = cur + " " + w
+        if pdfmetrics.stringWidth(cand, font_name, font_size) <= max_width:
+            cur = cand
         else:
             lines.append(cur)
             cur = w
@@ -79,133 +79,158 @@ def _wrap_text(text: str, max_chars: int) -> list[str]:
 
 
 def build_pdf(index_number: str, entries: list[dict]) -> bytes:
-    """Build a crisp light-paper PDF matching the Orchestra results view screenshot."""
-    now_str = datetime.now().strftime("%a, %b %d, %Y")
-    PW, PH = 595, 842
+    """Build a crisp light-paper PDF matching the Orchestra results card screenshot using Bricolage Grotesque."""
+    _ensure_fonts()
+    F_REG = "Bricolage" if _FONTS_REGISTERED else "Helvetica"
+    F_BOLD = "Bricolage-Bold" if _FONTS_REGISTERED else "Helvetica-Bold"
+
+    PW, PH = A4  # 595.27 x 841.89 pt
     M = 32
-    CW = PW - 2 * M  # 531 pt
+    CW = PW - 2 * M
+    now_str = datetime.now().strftime("%a, %b %d, %Y")
 
-    # Exact palette from the Orchestra light-mode screenshot
-    BG = _hex_rgb("#F1F2F4")         # cool light architectural paper
-    GRID = _hex_rgb("#E5E7EB")       # faint background grid lines
-    WHITE = _hex_rgb("#FFFFFF")      # crisp white table surface
-    DARK = _hex_rgb("#15171B")       # dark charcoal hero card & table header
-    DARK_BOX = _hex_rgb("#1B1E24")   # subtle inner box inside hero card
-    DARK_LINE = _hex_rgb("#313640")  # inner dark box border
-    INK = _hex_rgb("#14161A")        # primary dark ink
-    INK2 = _hex_rgb("#2B3038")       # secondary row title ink
-    MUTED = _hex_rgb("#5E6572")      # muted label ink
-    ON_DARK_MUTED = _hex_rgb("#9DA5B2")
-    CYAN = _hex_rgb("#2B7A8E")       # polar slate-cyan shadow & accents
-    CYAN_BRIGHT = _hex_rgb("#3B93A9")
-    CYAN_LIGHT = _hex_rgb("#8CD0E2") # polar ice on dark card/header
-    RULE = _hex_rgb("#E4E7EC")       # crisp subtle row divider
+    BG = colors.HexColor("#F1F2F4")
+    GRID = colors.HexColor("#E5E7EB")
+    WHITE = colors.white
+    DARK = colors.HexColor("#15171B")
+    DARK_BOX = colors.HexColor("#1B1E24")
+    DARK_LINE = colors.HexColor("#313640")
+    INK = colors.HexColor("#14161A")
+    INK2 = colors.HexColor("#2B3038")
+    MUTED = colors.HexColor("#5E6572")
+    ON_DARK_MUTED = colors.HexColor("#9DA5B2")
+    CYAN = colors.HexColor("#2B7A8E")
+    CYAN_BRIGHT = colors.HexColor("#3B93A9")
+    CYAN_LIGHT = colors.HexColor("#8CD0E2")
+    RULE = colors.HexColor("#E4E7EC")
 
-    def rg(rgb):
-        return f"{rgb[0]:.3f} {rgb[1]:.3f} {rgb[2]:.3f} rg\n"
+    cols = [
+        ("DATE",         M + 14,  90),
+        ("TIME",         M + 104, 58),
+        ("COURSE",       M + 162, 62),
+        ("COURSE TITLE", M + 224, 168),
+        ("VENUE / MODE", M + 392, CW - 404),
+    ]
 
-    def RG(rgb):
-        return f"{rgb[0]:.3f} {rgb[1]:.3f} {rgb[2]:.3f} RG\n"
-
-    def rect_f(x, y, w, h, rgb):
-        return rg(rgb) + f"{x:.2f} {y:.2f} {w:.2f} {h:.2f} re f\n"
-
-    def rrect_f(x, y, w, h, r, rgb):
-        return rg(rgb) + _rounded_rect_path(x, y, w, h, r) + "f\n"
-
-    def rrect_fs(x, y, w, h, r, fill_rgb, stroke_rgb, lw=1.0):
-        return f"{lw:.2f} w " + rg(fill_rgb) + RG(stroke_rgb) + _rounded_rect_path(x, y, w, h, r) + "B\n"
-
-    def rrect_s(x, y, w, h, r, stroke_rgb, lw=1.0):
-        return f"{lw:.2f} w " + RG(stroke_rgb) + _rounded_rect_path(x, y, w, h, r) + "S\n"
-
-    def txt(x, y, size, text, rgb=INK, font="F1"):
-        return rg(rgb) + f"BT /{font} {size} Tf {x:.2f} {y:.2f} Td ({_esc(text)}) Tj ET\n"
-
-    def draw_grid_bg():
-        s = rect_f(0, 0, PW, PH, BG)
-        s += f"0.4 w " + RG(GRID)
+    def draw_bg_and_brand(c: canvas.Canvas, page_num: int, total_pages: int):
+        # Light architectural paper + faint grid
+        c.setFillColor(BG)
+        c.rect(0, 0, PW, PH, fill=1, stroke=0)
+        c.setStrokeColor(GRID)
+        c.setLineWidth(0.4)
         gx = 0
         while gx <= PW:
-            s += f"{gx} 0 m {gx} {PH} l S\n"
+            c.line(gx, 0, gx, PH)
             gx += 32
         gy = 0
         while gy <= PH:
-            s += f"0 {gy} m {PW} {gy} l S\n"
+            c.line(0, gy, PW, gy)
             gy += 32
-        return s
 
-    def draw_logo(x, y, sz=26):
-        s = rrect_f(x, y, sz, sz, sz * 0.25, DARK)
-        inset = sz * 0.27
-        rs = sz - 2 * inset
-        s += rrect_s(x + inset, y + inset, rs, rs, rs * 0.41, CYAN_LIGHT, sz * 0.115)
-        return s
+        # Minimal geometric "O" logo + title
+        lx, ly, lsz = M, PH - 52, 26
+        c.setFillColor(DARK)
+        c.roundRect(lx, ly, lsz, lsz, lsz * 0.25, fill=1, stroke=0)
+        inset = lsz * 0.27
+        rs = lsz - 2 * inset
+        c.setStrokeColor(CYAN_LIGHT)
+        c.setLineWidth(lsz * 0.115)
+        c.roundRect(lx + inset, ly + inset, rs, rs, rs * 0.41, fill=0, stroke=1)
 
-    def draw_top_brand(page_num: int, total_pages: int):
-        s = draw_logo(M, PH - 52, 26)
-        s += txt(M + 34, PH - 36, 13.5, "Orchestra", INK, font="F2")
-        s += txt(M + 34, PH - 48, 6.2, "PERSONAL EXAM TIMETABLE", MUTED, font="F3")
-        meta = f"{str(index_number)[:34]}  |  {now_str}"
+        c.setFillColor(INK)
+        c.setFont(F_BOLD, 14)
+        c.drawString(M + 34, PH - 36, "Orchestra")
+        c.setFillColor(MUTED)
+        c.setFont(F_BOLD, 6.2)
+        c.drawString(M + 34, PH - 47.5, "PERSONAL EXAM TIMETABLE")
+
+        meta = f"{str(index_number)[:36]}  |  {now_str}"
         if total_pages > 1:
             meta += f"  |  {page_num}/{total_pages}"
-        s += txt(PW - M - min(220, len(meta) * 3.85), PH - 41, 6.8, meta, MUTED, font="F3")
-        return s
+        c.setFont(F_REG, 7.2)
+        c.setFillColor(MUTED)
+        c.drawRightString(PW - M, PH - 41, meta)
 
-    def draw_next_exam_card(top_y: float, nxt: dict, countdown: str):
+        # Quiet footer
+        c.setFont(F_REG, 6.8)
+        c.setFillColor(MUTED)
+        c.drawString(M, 16, "Orchestra  |  Always confirm final dates, times, and venues on official notice boards.")
+
+    def draw_next_card(c: canvas.Canvas, top_y: float, nxt: dict, countdown: str) -> float:
         card_h = 92
         cy = top_y - card_h
-        # Solid polar-cyan offset shadow matching screenshot
-        s = rrect_f(M + 4.5, cy - 4.5, CW, card_h, 11, CYAN)
+        # Solid polar-cyan offset shadow
+        c.setFillColor(CYAN)
+        c.roundRect(M + 4.5, cy - 4.5, CW, card_h, 11, fill=1, stroke=0)
         # Main dark rounded card
-        s += rrect_fs(M, cy, CW, card_h, 11, DARK, INK, 1.0)
-        # Left column: kicker, giant course code, title
-        s += txt(M + 20, cy + card_h - 22, 6.5, "NEXT EXAMINATION", CYAN_LIGHT, font="F3")
-        s += txt(M + 20, cy + card_h - 54, 26, str(nxt.get("course_code", "")), WHITE, font="F4")
-        title_line = str(nxt.get("course_title", "") or "")
-        if len(title_line) > 40:
-            title_line = title_line[:38] + "..."
-        s += txt(M + 20, cy + 16, 8.6, title_line, ON_DARK_MUTED, font="F1")
+        c.setFillColor(DARK)
+        c.setStrokeColor(INK)
+        c.setLineWidth(1.0)
+        c.roundRect(M, cy, CW, card_h, 11, fill=1, stroke=1)
 
-        # Countdown badge (top-right inside card)
+        c.setFillColor(CYAN_LIGHT)
+        c.setFont(F_BOLD, 6.6)
+        c.drawString(M + 20, cy + card_h - 21, "NEXT EXAMINATION")
+
+        c.setFillColor(WHITE)
+        c.setFont(F_BOLD, 27)
+        c.drawString(M + 20, cy + card_h - 54, str(nxt.get("course_code", "")))
+
+        tl = str(nxt.get("course_title", "") or "")
+        if pdfmetrics.stringWidth(tl, F_REG, 8.8) > 225:
+            while len(tl) > 4 and pdfmetrics.stringWidth(tl + "...", F_REG, 8.8) > 225:
+                tl = tl[:-1]
+            tl = tl.rstrip() + "..."
+        c.setFillColor(ON_DARK_MUTED)
+        c.setFont(F_REG, 8.8)
+        c.drawString(M + 20, cy + 16, tl)
+
         if countdown:
-            bw = max(62, len(countdown) * 4.5 + 18)
+            bw = max(64, pdfmetrics.stringWidth(countdown, F_BOLD, 7.0) + 18)
             bx = M + CW - 20 - bw
             by = cy + card_h - 27
-            s += rrect_f(bx, by, bw, 17, 4, CYAN_BRIGHT)
-            s += txt(bx + 9, by + 5.8, 6.6, countdown.replace("·", "-"), INK, font="F4")
+            c.setFillColor(CYAN_BRIGHT)
+            c.roundRect(bx, by, bw, 17, 4, fill=1, stroke=0)
+            c.setFillColor(INK)
+            c.setFont(F_BOLD, 7.0)
+            c.drawCentredString(bx + bw / 2.0, by + 5.6, countdown)
 
-        # 3 right-side metadata inner dark boxes (DATE / TIME / VENUE)
-        box_y = cy + 16
-        box_h = 37
-        w_date, w_time, w_venue = 88, 62, 112
-        gap = 7
+        box_y, box_h, gap = cy + 16, 37, 7
+        w_date, w_time, w_venue = 88, 60, 122
         rx = M + CW - 20
         vx = rx - w_venue
         tx = vx - gap - w_time
         dx = tx - gap - w_date
-
         for bx, bw, lbl, val in [
-            (dx, w_date, "DATE", str(nxt.get("exam_date", "-") or "-")[:16]),
-            (tx, w_time, "TIME", str(nxt.get("exam_time", "-") or "-")[:9]),
-            (vx, w_venue, "VENUE / MODE", str(nxt.get("venue", "TBD") or "TBD")[:22]),
+            (dx, w_date, "DATE", str(nxt.get("exam_date", "-") or "-")[:18]),
+            (tx, w_time, "TIME", str(nxt.get("exam_time", "-") or "-")[:10]),
+            (vx, w_venue, "VENUE / MODE", str(nxt.get("venue", "TBD") or "TBD")),
         ]:
-            s += rrect_fs(bx, box_y, bw, box_h, 6, DARK_BOX, DARK_LINE, 0.8)
-            s += txt(bx + 8, box_y + box_h - 12, 5.4, lbl, CYAN_LIGHT, font="F3")
-            s += txt(bx + 8, box_y + 10, 7.3, val, WHITE, font="F2")
-        return s, cy - 18
+            c.setFillColor(DARK_BOX)
+            c.setStrokeColor(DARK_LINE)
+            c.setLineWidth(0.8)
+            c.roundRect(bx, box_y, bw, box_h, 6, fill=1, stroke=1)
+            c.setFillColor(CYAN_LIGHT)
+            c.setFont(F_BOLD, 5.5)
+            c.drawString(bx + 8, box_y + box_h - 12, lbl)
+            disp = val
+            while len(disp) > 4 and pdfmetrics.stringWidth(disp, F_BOLD, 7.5) > bw - 14:
+                disp = disp[:-1]
+            c.setFillColor(WHITE)
+            c.setFont(F_BOLD, 7.5)
+            c.drawString(bx + 8, box_y + 10, disp)
 
-    # Measure rows for clean multi-page pagination
+        return cy - 18
+
+    # Measure rows
     row_records = []
     for e in entries:
-        t_lines = _wrap_text(e.get("course_title", "-"), 36)
-        v_lines = _wrap_text(e.get("venue", "TBD"), 26)
+        t_lines = _wrap_width(e.get("course_title", "-"), F_REG, 7.8, cols[3][2] - 10)
+        v_lines = _wrap_width(e.get("venue", "TBD"), F_BOLD, 7.4, cols[4][2] - 10)
         rh = max(31, max(len(t_lines), len(v_lines)) * 10.5 + 16)
         row_records.append((e, t_lines, v_lines, rh))
 
     next_exam, countdown = _pick_next_exam(entries)
-    p1_top_y = PH - 68
-    p1_after_card_y = p1_top_y - (110 if next_exam else 0)
     header_h = 28
     bottom_limit = 42
 
@@ -216,7 +241,7 @@ def build_pdf(index_number: str, entries: list[dict]) -> bytes:
         idx = 0
         first = True
         while idx < len(row_records):
-            cur_y = (p1_after_card_y if first else (PH - 68)) - header_h
+            cur_y = ((PH - 68) - (110 if (first and next_exam) else 0)) - header_h
             bucket = []
             while idx < len(row_records):
                 rh = row_records[idx][3]
@@ -228,116 +253,85 @@ def build_pdf(index_number: str, entries: list[dict]) -> bytes:
             pages.append(bucket)
             first = False
 
-    total_pages = len(pages)
-    cols = [
-        (M + 14,  "DATE"),
-        (M + 106, "TIME"),
-        (M + 164, "COURSE"),
-        (M + 224, "COURSE TITLE"),
-        (M + 392, "VENUE / MODE"),
-    ]
+    buf = io.BytesIO()
+    c = canvas.Canvas(buf, pagesize=A4)
+    c.setTitle("Orchestra Examination Timetable")
 
-    page_streams: list[bytes] = []
+    total_pages = len(pages)
     for p_num, bucket in enumerate(pages, start=1):
-        s = draw_grid_bg()
-        s += draw_top_brand(p_num, total_pages)
+        draw_bg_and_brand(c, p_num, total_pages)
         top_y = PH - 68
         if p_num == 1 and next_exam:
-            card_s, top_y = draw_next_exam_card(top_y, next_exam, countdown)
-            s += card_s
+            top_y = draw_next_card(c, top_y, next_exam, countdown)
 
-        # Calculate exact table card height so rounded box + offset shadow wrap snugly!
         body_h = sum(r[3] for r in bucket) if bucket else 44
         table_h = header_h + body_h
         table_bot = top_y - table_h
 
-        # Solid dark offset shadow behind white table card (matching screenshot!)
-        s += rrect_f(M + 4.5, table_bot - 4.5, CW, table_h, 11, INK)
-        # White rounded card base
-        s += rrect_f(M, table_bot, CW, table_h, 11, WHITE)
-        # Dark top header bar with rounded top corners
-        s += rect_f(M, top_y - header_h, CW, header_h - 10, DARK)
-        s += rrect_f(M, top_y - header_h + 10, CW, header_h - 10, 10, DARK)
-        # Sharp polar cyan accent strip under header bar
-        s += rect_f(M, top_y - header_h - 1.5, CW, 2, CYAN)
+        # Solid dark offset shadow behind white table card
+        c.setFillColor(INK)
+        c.roundRect(M + 4.5, table_bot - 4.5, CW, table_h, 11, fill=1, stroke=0)
 
-        # Header labels (monospace bold, polar cyan)
-        for cx, label in cols:
-            s += txt(cx, top_y - 17.5, 6.2, label, CYAN_LIGHT, font="F4")
+        # Clip content cleanly inside the rounded white card
+        c.saveState()
+        clip = c.beginPath()
+        clip.roundRect(M, table_bot, CW, table_h, 11)
+        c.clipPath(clip, stroke=0, fill=0)
 
-        # Table rows
+        c.setFillColor(WHITE)
+        c.rect(M, table_bot, CW, table_h, fill=1, stroke=0)
+        c.setFillColor(DARK)
+        c.rect(M, top_y - header_h, CW, header_h, fill=1, stroke=0)
+        c.setFillColor(CYAN)
+        c.rect(M, top_y - header_h - 1.5, CW, 2, fill=1, stroke=0)
+
+        c.setFillColor(CYAN_LIGHT)
+        c.setFont(F_BOLD, 6.4)
+        for label, cx, _cw in cols:
+            c.drawString(cx, top_y - 17.5, label)
+
         ry_top = top_y - header_h - 1.5
         if not bucket:
-            s += txt(M + 14, ry_top - 25, 8.5, "No matching examinations were found.", MUTED, font="F1")
+            c.setFillColor(MUTED)
+            c.setFont(F_REG, 8.6)
+            c.drawString(M + 14, ry_top - 25, "No matching examinations were found.")
         else:
             for r_i, (e, t_lines, v_lines, rh) in enumerate(bucket):
                 if r_i > 0:
-                    s += rect_f(M + 1, ry_top, CW - 2, 0.6, RULE)
-                mid_y = ry_top - (rh / 2.0) - 2.5
-                s += txt(cols[0][0], mid_y, 7.6, str(e.get("exam_date", "-") or "-")[:18], INK, font="F2")
-                s += txt(cols[1][0], mid_y, 7.4, str(e.get("exam_time", "-") or "-")[:9], CYAN, font="F3")
-                s += txt(cols[2][0], mid_y, 7.7, str(e.get("course_code", "") or "")[:11], INK, font="F4")
+                    c.setFillColor(RULE)
+                    c.rect(M, ry_top, CW, 0.7, fill=1, stroke=0)
+                mid_y = ry_top - rh / 2.0 - 2.6
+                c.setFillColor(INK)
+                c.setFont(F_BOLD, 7.9)
+                c.drawString(cols[0][1], mid_y, str(e.get("exam_date", "-") or "-")[:18])
+                c.setFillColor(CYAN)
+                c.setFont(F_BOLD, 7.8)
+                c.drawString(cols[1][1], mid_y, str(e.get("exam_time", "-") or "-")[:10])
+                c.setFillColor(INK)
+                c.setFont(F_BOLD, 8.0)
+                c.drawString(cols[2][1], mid_y, str(e.get("course_code", "") or "")[:12])
 
-                ty0 = ry_top - (rh - (len(t_lines) - 1) * 10.5) / 2.0 - 2.5
+                ty0 = ry_top - (rh - (len(t_lines) - 1) * 10.5) / 2.0 - 2.6
+                c.setFillColor(INK2)
+                c.setFont(F_REG, 7.8)
                 for li, line in enumerate(t_lines):
-                    s += txt(cols[3][0], ty0 - li * 10.5, 7.5, line, INK2, font="F1")
+                    c.drawString(cols[3][1], ty0 - li * 10.5, line)
 
-                vy0 = ry_top - (rh - (len(v_lines) - 1) * 10.5) / 2.0 - 2.5
+                vy0 = ry_top - (rh - (len(v_lines) - 1) * 10.5) / 2.0 - 2.6
+                c.setFillColor(INK)
+                c.setFont(F_BOLD, 7.4)
                 for li, line in enumerate(v_lines):
-                    s += txt(cols[4][0], vy0 - li * 10.5, 7.3, line, INK, font="F2")
+                    c.drawString(cols[4][1], vy0 - li * 10.5, line)
 
                 ry_top -= rh
+        c.restoreState()
 
-        # Outer crisp dark border around whole table card
-        s += rrect_s(M, table_bot, CW, table_h, 11, INK, 1.1)
+        # Crisp outer border matching screenshot
+        c.setStrokeColor(INK)
+        c.setLineWidth(1.1)
+        c.roundRect(M, table_bot, CW, table_h, 11, fill=0, stroke=1)
 
-        # Quiet minimal footer
-        s += txt(M, 16, 6.8, "Orchestra  |  Always confirm final dates, times, and venues on official notice boards.", MUTED, font="F1")
-        page_streams.append(s.encode("latin-1", errors="replace"))
+        c.showPage()
 
-    # Assemble PDF 1.4 with Helvetica (F1), Helvetica-Bold (F2), Courier (F3), Courier-Bold (F4)
-    out = io.BytesIO()
-    offsets: dict[int, int] = {}
-
-    def write(raw: str):
-        out.write(raw.encode("latin-1", errors="replace"))
-
-    write("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
-    page_obj_ids = [7 + i * 2 for i in range(total_pages)]
-    total_objs = 6 + total_pages * 2
-
-    offsets[1] = out.tell()
-    write("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n")
-    kids = " ".join(f"{pid} 0 R" for pid in page_obj_ids)
-    offsets[2] = out.tell()
-    write(f"2 0 obj\n<< /Type /Pages /Kids [{kids}] /Count {total_pages} >>\nendobj\n")
-    offsets[3] = out.tell()
-    write("3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n")
-    offsets[4] = out.tell()
-    write("4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n")
-    offsets[5] = out.tell()
-    write("5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>\nendobj\n")
-    offsets[6] = out.tell()
-    write("6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold >>\nendobj\n")
-
-    for i, cb in enumerate(page_streams):
-        p_id = 7 + i * 2
-        c_id = p_id + 1
-        offsets[p_id] = out.tell()
-        write(
-            f"{p_id} 0 obj\n"
-            f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {PW} {PH}] "
-            f"/Contents {c_id} 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> >>\n"
-            f"endobj\n"
-        )
-        offsets[c_id] = out.tell()
-        write(f"{c_id} 0 obj\n<< /Length {len(cb)} >>\nstream\n")
-        out.write(cb)
-        write("\nendstream\nendobj\n")
-
-    xref_pos = out.tell()
-    write(f"xref\n0 {total_objs + 1}\n0000000000 65535 f \n")
-    for obj_id in range(1, total_objs + 1):
-        write(f"{offsets[obj_id]:010d} 00000 n \n")
-    write(f"trailer\n<< /Size {total_objs + 1} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF\n")
-    return out.getvalue()
+    c.save()
+    return buf.getvalue()

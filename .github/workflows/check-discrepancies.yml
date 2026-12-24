@@ -1,0 +1,17 @@
+name: Check Timetable Discrepancies
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Orchestra Cloudflare Worker check
+        run: |
+          curl -sf -X POST "https://orchestra.sedegahkimathi.workers.dev/__check-discrepancies" \
+            -H "X-Admin-Token: ${{ secrets.ORCHESTRA_ADMIN_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d '{}'
