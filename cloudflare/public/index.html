@@ -2775,7 +2775,7 @@
         text-align: right;
       }
 
-      /* Right Column: Schedule Builder Card */
+      /* Right Column: Schedule Builder Card (compact, 3 visible rows) */
       .studio-card {
         grid-column: 2;
         grid-row: 1;
@@ -2783,21 +2783,21 @@
         transform: none;
         padding: 0;
         border: 1.5px solid var(--edge);
-        border-radius: 16px;
+        border-radius: 14px;
         background: var(--surface);
-        box-shadow: 7px 7px 0 #2d7a8c;
+        box-shadow: 6px 6px 0 #2d7a8c;
       }
       html[data-theme="dark"] .studio-card {
         border: 1.5px solid var(--edge);
-        box-shadow: 7px 7px 0 #2d7a8c;
+        box-shadow: 6px 6px 0 #2d7a8c;
       }
       .studio-strip {
         margin: 0;
-        padding: 11px 22px;
+        padding: 9px 18px;
         background: #16171b;
         color: #ffffff;
         border-bottom: none;
-        font-size: 10.5px;
+        font-size: 9.5px;
         font-weight: 700;
         letter-spacing: 0.06em;
       }
@@ -2807,20 +2807,20 @@
         border-bottom: 1px solid #33373f;
       }
       .studio-head {
-        padding: 18px 22px 0;
+        padding: 14px 18px 0;
       }
       .studio-head h2 {
-        margin: 0 0 12px;
-        font-size: 26px;
+        margin: 0 0 10px;
+        font-size: 22px;
         font-weight: 800;
         letter-spacing: -0.04em;
         line-height: 1.05;
       }
       .card-intro { display: none; }
       .tabs {
-        margin: 0 22px 14px;
+        margin: 0 18px 11px;
         border: 1.5px solid var(--edge);
-        border-radius: 10px;
+        border-radius: 9px;
         background: var(--bg);
         padding: 3px;
       }
@@ -2829,7 +2829,7 @@
         bottom: 3px;
         left: 3px;
         width: calc(50% - 5px);
-        border-radius: 7px;
+        border-radius: 6px;
         background: #16171b;
         border-color: #16171b;
       }
@@ -2838,9 +2838,9 @@
         border-color: #2d7a8c;
       }
       .tab-btn {
-        min-height: 36px;
+        min-height: 31px;
         font-family: var(--mono);
-        font-size: 12px;
+        font-size: 11px;
         font-weight: 700;
         color: var(--ink);
         padding: 0 10px;
@@ -2850,67 +2850,67 @@
       .tab-icon { display: none; }
 
       .studio-card #form {
-        padding: 0 22px;
+        padding: 0 18px;
       }
-      .studio-card .field { margin-bottom: 13px; }
+      .studio-card .field { margin-bottom: 10px; }
       .field-label {
         font-family: var(--display);
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 800;
         letter-spacing: -0.01em;
         text-transform: none;
-        margin-bottom: 6px;
+        margin-bottom: 5px;
       }
       .field-count {
         background: transparent;
         padding: 0;
-        font-size: 11px;
+        font-size: 10px;
         font-weight: 700;
         color: var(--ink);
       }
       .field-hint {
-        margin-top: 6px;
-        font-size: 11.5px;
+        margin-top: 5px;
+        font-size: 10.5px;
       }
       .input-shell {
-        min-height: 40px;
-        border: 1.5px solid var(--line);
-        border-radius: 8px;
-        background: var(--bg);
-      }
-      .input-shell input {
-        padding: 8px 0;
-        font-size: 13px;
-      }
-
-      /* Course Picker Box + Department Tabs */
-      .pdf-suggest {
-        padding: 10px 12px;
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        background: transparent;
-      }
-      .pdf-suggest-head {
-        margin-bottom: 8px;
-        font-size: 10px;
-        letter-spacing: 0.04em;
-      }
-      .pdf-suggest-filter {
-        width: 150px;
-        max-width: 50%;
-        min-height: 32px;
-        padding: 0 10px;
+        min-height: 36px;
         border: 1.5px solid var(--line);
         border-radius: 7px;
         background: var(--bg);
+      }
+      .input-shell input {
+        padding: 7px 0;
         font-size: 12px;
+      }
+
+      /* Course Picker Box + Department Tabs (3 visible rows) */
+      .pdf-suggest {
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: transparent;
+      }
+      .pdf-suggest-head {
+        margin-bottom: 6px;
+        font-size: 9px;
+        letter-spacing: 0.04em;
+      }
+      .pdf-suggest-filter {
+        width: 132px;
+        max-width: 50%;
+        min-height: 28px;
+        padding: 0 9px;
+        border: 1.5px solid var(--line);
+        border-radius: 6px;
+        background: var(--bg);
+        font-size: 11px;
         color: var(--ink);
       }
       .dept-tabs {
         display: flex;
         flex-wrap: nowrap;
-        gap: 2px;
-        margin-bottom: 8px;
+        gap: 1px;
+        margin-bottom: 6px;
         overflow-x: auto;
         overflow-y: hidden;
         padding-bottom: 2px;
@@ -2920,15 +2920,15 @@
       .dept-tabs::-webkit-scrollbar { display: none; }
       .dept-tab {
         flex: 0 0 auto;
-        min-height: 28px;
-        padding: 0 10px;
+        min-height: 24px;
+        padding: 0 8px;
         border: none;
         border-bottom: 2px solid transparent;
         border-radius: 0;
         background: transparent;
         color: var(--ink);
         font-family: var(--mono);
-        font-size: 11px;
+        font-size: 10px;
         font-weight: 700;
         white-space: nowrap;
         transition: border-color 0.16s var(--ease), color 0.16s var(--ease);
@@ -2937,25 +2937,25 @@
       .dept-tab.is-active { border-bottom-color: #2d7a8c; color: var(--gold-ink); }
       .pdf-suggest-chips {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
         gap: 5px;
-        max-height: 152px;
+        max-height: 94px;
       }
       .suggest-chip {
-        min-height: 32px;
-        padding: 4px 6px;
+        min-height: 28px;
+        padding: 3px 5px;
         border: 1.5px solid var(--line);
-        border-radius: 7px;
+        border-radius: 6px;
         background: var(--surface);
         color: var(--ink);
-        font-size: 11px;
+        font-size: 10.5px;
         font-weight: 700;
         text-align: center;
       }
       .suggest-chip.has-sub {
         grid-column: span 2;
         text-align: left;
-        padding: 4px 8px;
+        padding: 3px 7px;
       }
       .suggest-chip.is-added {
         background: #2d7a8c;
@@ -2973,8 +2973,8 @@
         border: none;
         background: transparent;
         padding: 0;
-        min-height: 38px;
-        gap: 6px;
+        min-height: 30px;
+        gap: 5px;
       }
       .codes-box:focus-within {
         border: none;
@@ -2982,13 +2982,13 @@
         box-shadow: none;
       }
       .chip {
-        min-height: 32px;
-        padding: 0 8px 0 10px;
-        border-radius: 7px;
+        min-height: 28px;
+        padding: 0 7px 0 9px;
+        border-radius: 6px;
         background: #16171b;
         border: 1px solid #16171b;
         color: #ffffff;
-        font-size: 11.5px;
+        font-size: 10.5px;
         font-weight: 700;
       }
       html[data-theme="dark"] .chip {
@@ -2999,18 +2999,18 @@
       .chip-del {
         background: rgba(255, 255, 255, 0.16);
         color: #ffffff;
-        width: 16px;
-        height: 16px;
-        font-size: 12px;
+        width: 15px;
+        height: 15px;
+        font-size: 11px;
       }
       .ci {
-        flex: 1 1 160px;
-        min-height: 38px;
-        padding: 0 12px;
+        flex: 1 1 140px;
+        min-height: 32px;
+        padding: 0 10px;
         border: 1.5px solid var(--line);
-        border-radius: 8px;
+        border-radius: 7px;
         background: var(--bg);
-        font-size: 13px;
+        font-size: 12px;
       }
       .ci:focus {
         border-color: #2d7a8c;
@@ -3019,14 +3019,14 @@
 
       /* Build My Timetable Button */
       .btn-primary {
-        min-height: 48px;
-        margin-top: 4px;
-        padding: 0 24px;
+        min-height: 40px;
+        margin-top: 3px;
+        padding: 0 20px;
         border: 1.5px solid var(--edge);
-        border-radius: 10px;
+        border-radius: 8px;
         background: #2d7a8c;
         color: #ffffff;
-        font-size: 16px;
+        font-size: 14px;
         font-weight: 800;
         letter-spacing: -0.01em;
         box-shadow: 3px 3px 0 var(--edge);
@@ -3039,30 +3039,30 @@
       }
       .btn-primary:hover:not(:disabled) {
         transform: translate(-1px, -1px);
-        box-shadow: 5px 5px 0 var(--edge);
+        box-shadow: 4px 4px 0 var(--edge);
       }
       html[data-theme="dark"] .studio-card .btn-primary:hover:not(:disabled) {
-        box-shadow: 5px 5px 0 #8fcbd8;
+        box-shadow: 4px 4px 0 #8fcbd8;
       }
       .btn-arrow {
         position: static;
         font-family: var(--display);
-        font-size: 16px;
+        font-size: 14px;
       }
       .privacy-row {
-        margin: 14px 22px 18px;
-        padding-top: 10px;
+        margin: 10px 18px 14px;
+        padding-top: 8px;
         border-top: 1px solid var(--line);
       }
-      .privacy-note { font-size: 11.5px; }
+      .privacy-note { font-size: 10.5px; }
       .privacy-note::before { display: none; }
       .clear-saved {
-        min-height: 32px;
-        padding: 0 10px;
+        min-height: 28px;
+        padding: 0 9px;
         border: 1px solid var(--line);
-        border-radius: 7px;
+        border-radius: 6px;
         background: var(--bg);
-        font-size: 11px;
+        font-size: 10px;
       }
 
       /* Full-Width Dark "Three Steps" Band */
