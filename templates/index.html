@@ -1502,7 +1502,7 @@
       border: 1.5px solid var(--navy);
       border-radius: var(--radius-sm);
       background: var(--gold);
-      color: #0D1216;
+      color: #FFFFFF;
       font-weight: 800;
       font-size: 0.82rem;
       box-shadow: 3px 3px 0 var(--navy);
@@ -2081,11 +2081,11 @@
       }
       body[data-mview="schedule"] .abtns {
         display: grid !important;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
         width: 100%;
       }
-      body[data-mview="schedule"] .abtns #newbtn { display: none; }
+      body[data-mview="schedule"] .abtns .btn-pdf { grid-column: 1 / -1; }
       body[data-mview="schedule"] .btn-o,
       body[data-mview="schedule"] .btn-pdf {
         min-height: 44px;
@@ -2557,7 +2557,6 @@
               </div>
               <div class="pdf-suggest-chips" id="pdf-suggest-chips"></div>
             </div>
-            <p class="field-hint" id="published-meta">No file upload needed — search or click your courses from the latest published timetable.</p>
           </div>
 
           <div class="field">
@@ -2658,10 +2657,8 @@
           <p class="rmeta" id="rmeta"></p>
         </div>
         <div class="abtns">
-          <button type="button" class="btn-o" id="newbtn">New search</button>
           <button type="button" class="btn-o" id="sharebtn">Copy link</button>
           <button type="button" class="btn-o" id="icsbtn">Add to Calendar</button>
-          <button type="button" class="btn-o" id="printbtn">Print</button>
           <button type="button" class="btn-pdf" id="pdfbtn">Download PDF <span aria-hidden="true">↓</span></button>
         </div>
       </div>
@@ -3053,7 +3050,6 @@
         });
       }
       label.textContent = detectedPdfCourses.length + " courses ready · click to add";
-      if (meta) meta.textContent = publishedTitle + " · updated " + (payload.updated_at || "recently") + ".";
       renderSuggestChips();
     } catch (err) {
       label.textContent = "Type your course codes below";
@@ -3578,21 +3574,6 @@
     setTimeout(function () { btn.textContent = orig; }, 1800);
   });
   document.getElementById("icsbtn").addEventListener("click", downloadIcs);
-  document.getElementById("printbtn").addEventListener("click", triggerPrint);
-  document.getElementById("newbtn").addEventListener("click", function () {
-    results.style.display = "none";
-    results.classList.remove("is-entering");
-    document.body.classList.remove("has-results");
-    startCountdown(null);
-    try {
-      var cleanUrl = new URL(window.location.href);
-      cleanUrl.searchParams.delete("c");
-      history.replaceState(null, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
-    } catch (err) {}
-    if (isMobileView()) setMobileView("build");
-    else document.getElementById("search").scrollIntoView({ behavior: "smooth", block: "start" });
-    document.getElementById("idx").focus({ preventScroll: true });
-  });
 
   /* ── Preview Ticket Carousel ────────────────────────────────────────── */
   (function initPreviewTicket() {
