@@ -1,11 +1,11 @@
-const CACHE_NAME = "orchestra-pwa-v13";
+const CACHE_NAME = "orchestra-pwa-v14";
 const PRECACHE_URLS = [
   "/",
   "/manifest.webmanifest",
-  "/pwa/icon-192.png",
-  "/pwa/icon-512.png",
-  "/pwa/icon-maskable-512.png",
-  "/pwa/apple-touch-icon.png"
+  "/pwa/icon-192.png?v=2",
+  "/pwa/icon-512.png?v=2",
+  "/pwa/icon-maskable-512.png?v=2",
+  "/pwa/apple-touch-icon.png?v=2"
 ];
 
 self.addEventListener("install", (event) => {
