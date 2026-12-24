@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: orchestra
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health/
+    envVars:
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: CORS_ALLOWED_ORIGINS
+        value: "https://orchestra.sedegahkimathi.workers.dev"
+      - key: MAX_PDF_UPLOAD_MB
+        value: "20"
+      - key: RATE_LIMIT_PER_MIN
+        value: "30"
+      - key: BASE_TIMETABLE_URL
+        value: "https://sts.ug.edu.gh/timetable/all"
+      - key: PORT
+        value: "10000"
+      - key: DB_PATH
+        value: "/app/orchestra.db"

@@ -2754,82 +2754,142 @@
     var doc = new window.jspdf.jsPDF({ unit: "pt", format: "a4" });
     var pw = doc.internal.pageSize.getWidth();
     var ph = doc.internal.pageSize.getHeight();
-    var m = 38;
+    var m = 36;
+    var cw = pw - m * 2;
+    var nowStr = new Date().toLocaleDateString(undefined, { weekday: "short", year: "numeric", month: "short", day: "numeric" });
 
-    // Header band
-    doc.setFillColor(23, 28, 40);
-    doc.rect(0, 0, pw, 78, "F");
-    doc.setFillColor(99, 102, 241);
-    doc.rect(0, 75, pw, 3, "F");
-    doc.setTextColor(255, 255, 255);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(20);
-    doc.text("ORCHESTRA", m, 42);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(9.5);
-    doc.setTextColor(180, 192, 224);
-    doc.text("Personal Examination Timetable  |  " + (title || "PDF Timetable"), m, 59);
-    doc.setFontSize(8.5);
-    doc.text(new Date().toLocaleDateString(undefined, { weekday: "short", year: "numeric", month: "short", day: "numeric" }), pw - m, 42, { align: "right" });
-    doc.text(entries.length + " exam" + (entries.length === 1 ? "" : "s"), pw - m, 59, { align: "right" });
-
-    // Column layout
-    var y = 104;
     var cols = [
-      { label: "DATE", x: m, w: 98 },
-      { label: "TIME", x: m + 98, w: 62 },
-      { label: "COURSE", x: m + 160, w: 68 },
-      { label: "COURSE TITLE", x: m + 228, w: 175 },
-      { label: "VENUE / MODE", x: m + 403, w: pw - m - (m + 403) }
+      { label: "DATE", x: m + 8, w: 94 },
+      { label: "TIME", x: m + 102, w: 66 },
+      { label: "COURSE", x: m + 168, w: 68 },
+      { label: "COURSE TITLE", x: m + 236, w: 156 },
+      { label: "VENUE / MODE", x: m + 392, w: cw - 398 }
     ];
 
-    function drawHeader() {
-      doc.setFillColor(23, 28, 40);
-      doc.rect(m, y, pw - m * 2, 22, "F");
-      doc.setTextColor(165, 180, 252);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(7.2);
-      cols.forEach(function (c) { doc.text(c.label, c.x + 6, y + 14); });
-      y += 22;
+    function drawLogo(x, y, sz) {
+      doc.setFillColor(30, 36, 52);
+      doc.setDrawColor(46, 56, 77);
+      doc.setLineWidth(0.8);
+      doc.roundedRect(x, y, sz, sz, sz * 0.25, sz * 0.25, "FD");
+      var inset = sz * 0.27;
+      var rs = sz - 2 * inset;
+      doc.setDrawColor(165, 180, 252);
+      doc.setLineWidth(sz * 0.115);
+      doc.roundedRect(x + inset, y + inset, rs, rs, rs * 0.41, rs * 0.41, "S");
     }
 
-    drawHeader();
+    function drawChrome(pageNum) {
+      // Soft dark slate canvas
+      doc.setFillColor(19, 23, 32);
+      doc.rect(0, 0, pw, ph, "F");
+
+      // Header band + indigo hairline
+      doc.setFillColor(23, 28, 40);
+      doc.rect(0, 0, pw, 80, "F");
+      doc.setFillColor(99, 102, 241);
+      doc.rect(0, 80, pw, 3, "F");
+
+      drawLogo(m, 24, 32);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(19);
+      doc.setTextColor(238, 241, 247);
+      doc.text("ORCHESTRA", m + 42, 41);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8.5);
+      doc.setTextColor(165, 180, 252);
+      doc.text("Personal Examination Timetable", m + 42, 55);
+
+      doc.setFontSize(8);
+      doc.setTextColor(147, 160, 184);
+      doc.text("Generated: " + nowStr, pw - m, 40, { align: "right" });
+
+      var y = 102;
+      if (pageNum === 1) {
+        doc.setFillColor(27, 33, 46);
+        doc.setDrawColor(46, 56, 77);
+        doc.setLineWidth(0.8);
+        doc.roundedRect(m, y, cw, 38, 8, 8, "FD");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(6.5);
+        doc.setTextColor(165, 180, 252);
+        doc.text("STUDENT / SOURCE", m + 14, y + 14);
+        doc.text("TOTAL EXAMS", m + 360, y + 14);
+        doc.setFontSize(9.5);
+        doc.setTextColor(238, 241, 247);
+        doc.text(String(title || "PDF Timetable").slice(0, 42), m + 14, y + 28);
+        doc.text(String(entries.length), m + 360, y + 28);
+        y += 54;
+      }
+
+      // Table header bar
+      doc.setFillColor(23, 28, 40);
+      doc.rect(m, y, cw, 22, "F");
+      doc.setFillColor(99, 102, 241);
+      doc.rect(m, y + 22, cw, 1.5, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(6.8);
+      doc.setTextColor(165, 180, 252);
+      cols.forEach(function (c) { doc.text(c.label, c.x, y + 14); });
+
+      // Footer
+      doc.setFillColor(23, 28, 40);
+      doc.rect(0, ph - 30, pw, 30, "F");
+      doc.setFillColor(46, 56, 77);
+      doc.rect(0, ph - 31, pw, 1, "F");
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7.2);
+      doc.setTextColor(147, 160, 184);
+      doc.text("Orchestra  |  Always confirm final dates, times, and venues on official notice boards.", m, ph - 12);
+
+      return y + 23.5;
+    }
+
+    var pageNum = 1;
+    var y = drawChrome(pageNum);
+
+    if (!entries.length) {
+      doc.setFillColor(27, 33, 46);
+      doc.rect(m, y, cw, 36, "F");
+      doc.setFontSize(9);
+      doc.setTextColor(147, 160, 184);
+      doc.text("No matching examinations were found.", m + 16, y + 22);
+      return doc;
+    }
 
     entries.forEach(function (e, i) {
-      var titleLines = doc.splitTextToSize(String(e.course_title || "—"), cols[3].w - 10);
-      var venueLines = doc.splitTextToSize(String(e.venue || "TBD"), cols[4].w - 10);
-      var rowH = Math.max(24, Math.max(titleLines.length, venueLines.length) * 11 + 12);
+      var titleLines = doc.splitTextToSize(String(e.course_title || "-"), cols[3].w - 8);
+      var venueLines = doc.splitTextToSize(String(e.venue || "TBD"), cols[4].w - 8);
+      var rowH = Math.max(26, Math.max(titleLines.length, venueLines.length) * 10.5 + 12);
 
-      if (y + rowH > ph - 48) {
+      if (y + rowH > ph - 44) {
         doc.addPage();
-        y = 44;
-        drawHeader();
+        pageNum += 1;
+        y = drawChrome(pageNum);
       }
-      if (i % 2 === 1) {
-        doc.setFillColor(245, 247, 252);
-        doc.rect(m, y, pw - m * 2, rowH, "F");
-      }
-      doc.setDrawColor(218, 224, 236);
-      doc.line(m, y + rowH, pw - m, y + rowH);
 
-      doc.setFontSize(8.2);
-      doc.setTextColor(20, 25, 38);
-      doc.setFont("helvetica", "bold");
-      doc.text(String(e.exam_date || "—"), cols[0].x + 6, y + 15);
-      doc.setTextColor(67, 56, 202);
-      doc.text(String(e.exam_time || "—"), cols[1].x + 6, y + 15);
-      doc.setTextColor(20, 25, 38);
-      doc.text(String(e.course_code || ""), cols[2].x + 6, y + 15);
+      if (i % 2 === 0) doc.setFillColor(27, 33, 46);
+      else doc.setFillColor(33, 40, 56);
+      doc.rect(m, y, cw, rowH, "F");
+      doc.setFillColor(46, 56, 77);
+      doc.rect(m, y + rowH - 0.5, cw, 0.5, "F");
+
+      doc.setFontSize(7.6);
       doc.setFont("helvetica", "normal");
-      doc.setTextColor(42, 51, 72);
-      doc.text(titleLines, cols[3].x + 6, y + 15);
-      doc.text(venueLines, cols[4].x + 6, y + 15);
+      doc.setTextColor(238, 241, 247);
+      doc.text(String(e.exam_date || "-").slice(0, 18), cols[0].x, y + 16);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(165, 180, 252);
+      doc.text(String(e.exam_time || "-").slice(0, 10), cols[1].x, y + 16);
+      doc.setTextColor(238, 241, 247);
+      doc.text(String(e.course_code || "").slice(0, 11), cols[2].x, y + 16);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(212, 219, 232);
+      doc.text(titleLines, cols[3].x, y + 16);
+      doc.setTextColor(147, 160, 184);
+      doc.text(venueLines, cols[4].x, y + 16);
       y += rowH;
     });
 
-    doc.setFontSize(7.5);
-    doc.setTextColor(120, 130, 150);
-    doc.text("Orchestra  |  Always confirm final dates, times, and venues on official notice boards.", m, ph - 20);
     return doc;
   }
 </script>
