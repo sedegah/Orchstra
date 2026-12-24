@@ -11,7 +11,7 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: ALLOWED_HOSTS
-        value: ".onrender.com"
+        value: "orchstra.onrender.com,.onrender.com"
       - key: CORS_ALLOWED_ORIGINS
         value: "https://orchestra.sedegahkimathi.workers.dev"
       - key: MAX_PDF_UPLOAD_MB

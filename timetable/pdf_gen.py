@@ -42,18 +42,18 @@ def build_pdf(index_number: str, entries: list[dict]) -> bytes:
     CONTENT_W = PW - 2 * MARGIN
     ROW_H = 26
 
-    # Orchestra design system palette
-    BG = _hex_rgb("#131720")         # soft dark slate canvas
-    HEADER_BG = _hex_rgb("#171C28")  # elevated slate header
-    CARD = _hex_rgb("#1B212E")       # card surface
-    ROW_ALT = _hex_rgb("#212838")    # subtle alternating row
-    BORDER = _hex_rgb("#2E384D")     # hairline rule
-    INDIGO = _hex_rgb("#6366F1")     # electric indigo accent
-    PERI = _hex_rgb("#A5B4FC")       # periwinkle highlight
-    INK = _hex_rgb("#EEF1F7")        # primary chalk text
-    INK2 = _hex_rgb("#D4DBE8")       # secondary text
-    MUTED = _hex_rgb("#93A0B8")      # muted label text
-    LOGO_BG = _hex_rgb("#1E2434")
+    # Orchestra Graphite & Polar Cyan palette
+    BG = _hex_rgb("#121316")         # matte tungsten graphite
+    HEADER_BG = _hex_rgb("#15171B")  # deep header slate
+    CARD = _hex_rgb("#191B20")       # brushed gunmetal card
+    ROW_ALT = _hex_rgb("#1E2128")    # subtle alternating row
+    BORDER = _hex_rgb("#292D36")     # hairline rule
+    INDIGO = _hex_rgb("#7CC4D8")     # polar cyan accent
+    PERI = _hex_rgb("#98D4E4")       # ice highlight
+    INK = _hex_rgb("#F0F2F5")        # primary silver-white text
+    INK2 = _hex_rgb("#CFD5DE")       # secondary text
+    MUTED = _hex_rgb("#848C99")      # muted label text
+    LOGO_BG = _hex_rgb("#1E2128")
 
     def set_rg(rgb):
         return f"{rgb[0]:.3f} {rgb[1]:.3f} {rgb[2]:.3f} rg\n"
