@@ -1733,34 +1733,7 @@
 
     .strip-live.is-offline::before { background: var(--warn); }
 
-    /* iOS Add-to-Home-Screen hint */
-    .ios-hint {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin: 14px auto 0;
-      padding: 11px 14px;
-      border: 1.5px solid var(--line-strong);
-      border-radius: var(--radius-sm);
-      background: var(--surface);
-      font-size: 0.8rem;
-      line-height: 1.4;
-      color: var(--ink-2);
-    }
-    .ios-hint.is-visible { display: flex; animation: panel-in 0.3s var(--ease) both; }
-    .ios-hint strong { color: var(--ink); }
-    .ios-hint-close {
-      flex: 0 0 auto;
-      width: 30px;
-      height: 30px;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      background: var(--surface-2);
-      color: var(--ink);
-      font-size: 16px;
-      line-height: 1;
-    }
+    /* iOS install hint removed */
 
     /* Sticky mobile bottom action bar (shown only on mobile with results) */
     .mobile-actions {
@@ -1931,45 +1904,183 @@
       .skel-row { grid-template-columns: 1fr 1fr; gap: 10px; }
       .skel-cell:nth-child(n+3) { display: none; }
 
-      /* Sticky Bottom Action Bar on Mobile when results are shown */
-      body.has-results .mobile-actions {
+      /* ── Mobile Multi-Page App Layout (calm, focused screens) ──────────── */
+      .mobile-nav {
         position: fixed;
         left: 0;
         right: 0;
         bottom: 0;
-        z-index: 45;
+        z-index: 48;
         display: grid;
-        grid-template-columns: auto 1fr 1fr 1.25fr;
-        gap: 8px;
-        padding: 10px calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+        grid-template-columns: repeat(4, 1fr);
+        padding: 6px calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
         background: var(--surface-tint);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        border-top: 1.5px solid var(--line-strong);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-top: 1.5px solid var(--line);
       }
-      .m-act {
+      .mnav-btn {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-height: 50px;
+        padding: 4px 2px;
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 0.58rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        transition: color 0.18s var(--ease), background 0.18s var(--ease);
+      }
+      .mnav-btn svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .mnav-btn.is-active {
+        color: var(--gold-ink);
+        background: var(--gold-soft);
+      }
+      body.has-results .mnav-btn[data-mnav="schedule"]::after {
+        content: "";
+        position: absolute;
+        top: 6px;
+        right: calc(50% - 14px);
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--gold-bright);
+      }
+
+      /* Hide all sections by default on mobile; show only the active page */
+      body .hero,
+      body .studio,
+      body .studio-card,
+      body .how-card,
+      body #results,
+      body #results-skeleton,
+      body #mobile-empty-schedule,
+      body .site-foot { display: none !important; }
+
+      /* Page 1: Home (calm hero only) */
+      body[data-mview="home"] .hero {
+        display: flex !important;
+        flex-direction: column;
+        justify-content: center;
+        min-height: calc(100dvh - 150px);
+        padding: 24px 0 32px;
+        animation: panel-in 0.28s var(--ease) both;
+      }
+      body[data-mview="home"] .hero-art,
+      body[data-mview="home"] .hero-metrics { display: none !important; }
+
+      /* Page 2: Build (form only) */
+      body[data-mview="build"] .studio {
+        display: block !important;
+        padding-top: 18px;
+        animation: panel-in 0.28s var(--ease) both;
+      }
+      body[data-mview="build"] .studio-card {
+        display: block !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+
+      /* Page 3: Schedule (results or clean empty state) */
+      body[data-mview="schedule"]:not(.has-results):not(.is-loading) #mobile-empty-schedule {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        min-height: calc(100dvh - 180px);
+        padding: 24px 12px;
+        gap: 14px;
+        animation: panel-in 0.28s var(--ease) both;
+      }
+      body[data-mview="schedule"].is-loading #results-skeleton {
+        display: block !important;
+        margin-top: 20px;
+      }
+      body[data-mview="schedule"].has-results:not(.is-loading) #results {
+        display: block !important;
+        margin-top: 18px;
+        animation: panel-in 0.28s var(--ease) both;
+      }
+      body[data-mview="schedule"] .abtns {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+      }
+      body[data-mview="schedule"] .abtns #newbtn { display: none; }
+      body[data-mview="schedule"] .btn-o,
+      body[data-mview="schedule"] .btn-pdf {
         min-height: 44px;
-        padding: 0 10px;
-        border: 1.5px solid var(--line-strong);
-        border-radius: var(--radius-sm);
-        background: var(--surface);
-        color: var(--ink);
-        font-weight: 700;
+        padding: 0 8px;
         font-size: 0.78rem;
-        white-space: nowrap;
+        justify-content: center;
+        text-align: center;
+        box-shadow: none;
       }
-      .m-act-primary {
-        background: var(--gold);
-        border-color: var(--gold-bright);
-        color: #FFFFFF;
+      body[data-mview="schedule"] .stat-strip { display: none !important; }
+
+      /* Page 4: Guide (3 steps + quiet footer) */
+      body[data-mview="guide"] .studio {
+        display: block !important;
+        padding-top: 18px;
+        animation: panel-in 0.28s var(--ease) both;
       }
-      .site-foot { margin-top: 44px; }
+      body[data-mview="guide"] .how-card {
+        display: flex !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      body[data-mview="guide"] .site-foot {
+        display: flex !important;
+        margin-top: 22px;
+        padding-top: 16px;
+        font-size: 0.68rem;
+      }
+
+      /* Simplify mobile header & cookie positioning */
+      .mobile-actions { display: none !important; }
+      body .cookie-banner { bottom: calc(76px + env(safe-area-inset-bottom)); }
+      .site-foot { margin-top: 24px; }
     }
     @media (max-width: 390px) {
-      .hero-metrics { grid-template-columns: 1fr; }
-      body.has-results .mobile-actions { grid-template-columns: 1fr 1fr 1.2fr; }
-      .m-act-new { display: none; }
+      .hero h1 { font-size: 2.35rem; }
     }
+    @media (min-width: 701px) {
+      .mobile-nav, #mobile-empty-schedule { display: none !important; }
+    }
+    .mobile-empty {
+      display: none;
+    }
+    .mobile-empty-icon {
+      display: grid;
+      place-items: center;
+      width: 56px;
+      height: 56px;
+      border: 1.5px solid var(--line-strong);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--gold-ink);
+    }
+    .mobile-empty-icon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .mobile-empty h3 { margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.03em; }
+    .mobile-empty p { margin: 0; max-width: 17rem; color: var(--muted); font-size: 0.88rem; }
+    .mobile-empty .btn-hero-primary { width: auto; min-width: 180px; margin-top: 6px; }
 
     /* ── Print (always crisp light paper) ───────────────────────────────── */
     @media print {
@@ -1988,7 +2099,7 @@
       body::before, body::after, #scroll-progress, .topbar-wrap, .hero, .studio,
       #results-skeleton, .site-foot, .result-head, .abtns, .stat-strip,
       .venue-toggle, .venue-list, #nfs, .clash-banner, .row-flag, .next-countdown,
-      #icsbtn, .pdf-suggest, .clear-saved, .ticket-dots, .mobile-actions, .ios-hint, .cookie-banner { display: none !important; }
+      #icsbtn, .pdf-suggest, .clear-saved, .ticket-dots, .mobile-actions, .mobile-nav, #mobile-empty-schedule, .ios-hint, .cookie-banner { display: none !important; }
       .shell { max-width: none !important; padding: 0 !important; }
       body.has-results #results { display: block !important; margin: 0 !important; }
       body:not(.has-results) #results { display: none !important; }
@@ -2174,10 +2285,6 @@
 </header>
 
 <div class="shell">
-  <div class="ios-hint" id="ios-hint" role="note">
-    <span>Install Orchestra on iPhone: tap <strong>Share</strong> then <strong>Add to Home Screen</strong>.</span>
-    <button type="button" class="ios-hint-close" id="ios-hint-close" aria-label="Dismiss install hint">×</button>
-  </div>
   <main>
     <section class="hero">
       <div>
@@ -2342,6 +2449,15 @@
       </div>
     </section>
 
+    <section id="mobile-empty-schedule" class="mobile-empty" aria-label="No schedule yet">
+      <div class="mobile-empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M8 14h4M8 18h8"/></svg>
+      </div>
+      <h3>No timetable yet</h3>
+      <p>Build a schedule from STS or upload your timetable PDF to view your papers here.</p>
+      <button type="button" class="btn-hero-primary" id="mobile-empty-cta">Go to Build →</button>
+    </section>
+
     <section id="results" aria-live="polite">
       <div class="print-header">
         <div class="print-top">
@@ -2428,11 +2544,23 @@
   </footer>
 </div>
 
-<nav class="mobile-actions" id="mobile-actions" aria-label="Quick timetable actions">
-  <button type="button" class="m-act m-act-new" id="m-newbtn">New</button>
-  <button type="button" class="m-act" id="m-icsbtn">Calendar</button>
-  <button type="button" class="m-act" id="m-printbtn">Print</button>
-  <button type="button" class="m-act m-act-primary" id="m-pdfbtn">PDF ↓</button>
+<nav class="mobile-nav" id="mobile-nav" aria-label="App navigation">
+  <button type="button" class="mnav-btn is-active" data-mnav="home" aria-label="Home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></svg>
+    <span>Home</span>
+  </button>
+  <button type="button" class="mnav-btn" data-mnav="build" aria-label="Build timetable">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <span>Build</span>
+  </button>
+  <button type="button" class="mnav-btn" data-mnav="schedule" aria-label="My schedule">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    <span>Schedule</span>
+  </button>
+  <button type="button" class="mnav-btn" data-mnav="guide" aria-label="Guide">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.9.7c0 1.7-2.4 2.2-2.4 3.8M12 17.5h.01"/></svg>
+    <span>Guide</span>
+  </button>
 </nav>
 
 <aside class="cookie-banner" id="cookie-banner" role="dialog" aria-labelledby="cookie-title" aria-live="polite">
@@ -2493,6 +2621,9 @@
   }
 
   function showErr(message) {
+    if (isMobileView() && document.body.getAttribute("data-mview") !== "build") {
+      setMobileView("build");
+    }
     var el = document.getElementById("err");
     el.textContent = message;
     el.style.display = "block";
@@ -2507,12 +2638,6 @@
     var next = cur === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
     try { localStorage.setItem(THEME_KEY, next); } catch (err) {}
-  });
-
-  /* ── Hero Shortcut Buttons ──────────────────────────────────────────── */
-  document.getElementById("hero-pdf-btn").addEventListener("click", function () {
-    setMode("pdf");
-    document.getElementById("search").scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
   /* ── Local Persistence ──────────────────────────────────────────────── */
@@ -2765,7 +2890,11 @@
   function setSkeleton(on) {
     var skel = document.getElementById("results-skeleton");
     skel.classList.toggle("is-visible", on);
-    if (on) skel.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.body.classList.toggle("is-loading", on);
+    if (on) {
+      if (isMobileView()) setMobileView("schedule");
+      else skel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
 
   function setLoad(on) {
@@ -3055,7 +3184,8 @@
     try {
       localStorage.setItem("orchestra_last_results_v1", JSON.stringify({ index: index, data: data, courses: courses }));
     } catch (err) {}
-    results.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (isMobileView()) setMobileView("schedule");
+    else results.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   /* ── Exports & Print ────────────────────────────────────────────────── */
@@ -3261,13 +3391,49 @@
     }
   })();
 
-  restoreState();
+  /* ── Mobile Multi-Page Navigation (Home / Build / Schedule / Guide) ─── */
+  function isMobileView() {
+    return window.matchMedia && window.matchMedia("(max-width: 700px)").matches;
+  }
 
-  /* ── Mobile Sticky Action Bar Bindings ──────────────────────────────── */
-  document.getElementById("m-newbtn").addEventListener("click", function () { document.getElementById("newbtn").click(); });
-  document.getElementById("m-icsbtn").addEventListener("click", downloadIcs);
-  document.getElementById("m-printbtn").addEventListener("click", triggerPrint);
-  document.getElementById("m-pdfbtn").addEventListener("click", function () { document.getElementById("pdfbtn").click(); });
+  function setMobileView(view, skipHash) {
+    var valid = { home: 1, build: 1, schedule: 1, guide: 1 };
+    if (!valid[view]) view = "home";
+    document.body.setAttribute("data-mview", view);
+    document.querySelectorAll(".mnav-btn").forEach(function (btn) {
+      var active = btn.getAttribute("data-mnav") === view;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-current", active ? "page" : "false");
+    });
+    if (!skipHash && isMobileView()) {
+      try { history.replaceState(null, "", "#" + view); } catch (err) {}
+    }
+    if (isMobileView()) window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  document.querySelectorAll(".mnav-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () { setMobileView(btn.getAttribute("data-mnav")); });
+  });
+  document.getElementById("hero-start-btn").addEventListener("click", function (event) {
+    if (isMobileView()) { event.preventDefault(); setMobileView("build"); }
+  });
+  document.getElementById("hero-pdf-btn").addEventListener("click", function () {
+    setMode("pdf");
+    if (isMobileView()) setMobileView("build");
+    else document.getElementById("search").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  var emptyCta = document.getElementById("mobile-empty-cta");
+  if (emptyCta) emptyCta.addEventListener("click", function () { setMobileView("build"); });
+
+  window.addEventListener("hashchange", function () {
+    var h = (location.hash || "").replace("#", "");
+    if (h) setMobileView(h, true);
+  });
+
+  var initialHash = (location.hash || "").replace("#", "");
+  setMobileView(initialHash || "home", true);
+
+  restoreState();
 
   /* ── PWA: Service Worker, Install Prompt, Offline Status ────────────── */
   (function initPwa() {
@@ -3285,20 +3451,6 @@
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
         navigator.serviceWorker.register("/sw.js").catch(function () {});
-      });
-    }
-
-    // Subtle iOS Safari install tip (shown once, dismissible)
-    var isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-    var isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-    var dismissed = false;
-    try { dismissed = localStorage.getItem("orchestra_ios_hint_dismissed") === "1"; } catch (err) {}
-    var iosHint = document.getElementById("ios-hint");
-    if (isIos && !isStandalone && !dismissed && iosHint) {
-      iosHint.classList.add("is-visible");
-      document.getElementById("ios-hint-close").addEventListener("click", function () {
-        iosHint.classList.remove("is-visible");
-        try { localStorage.setItem("orchestra_ios_hint_dismissed", "1"); } catch (err) {}
       });
     }
 
