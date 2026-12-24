@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#121316" />
+  <meta name="theme-color" content="#F1F2F4" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -20,11 +20,11 @@
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem("orchestra_theme_v4");
+        var saved = localStorage.getItem("orchestra_theme_v5");
         if (saved === "dark" || saved === "light") {
           document.documentElement.setAttribute("data-theme", saved);
         } else {
-          document.documentElement.setAttribute("data-theme", "dark");
+          document.documentElement.setAttribute("data-theme", "light");
         }
       } catch (e) {}
     })();
@@ -2767,7 +2767,7 @@
   var lastPay = null;
   var lastEntries = [];
   var STORAGE_KEY = "orchestra_last_search_v1";
-  var THEME_KEY = "orchestra_theme_v4";
+  var THEME_KEY = "orchestra_theme_v5";
   var detectedPdfCourses = [];
   var courseTitlesMap = {};
   var publishedTitle = "Official Examination Timetable";
