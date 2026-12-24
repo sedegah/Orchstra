@@ -293,6 +293,8 @@ class PublishedTimetableTests(TestCase):
         self.assertTrue(data["available"])
         self.assertGreater(len(data["course_codes"]), 1000)
         self.assertIn("DCIT401", data["course_codes"])
+        self.assertIn("DCIT423", data["course_titles"])
+        self.assertIn("Network", data["course_titles"]["DCIT423"])
 
     def test_lookup_returns_matching_courses(self):
         response = self.client.post(

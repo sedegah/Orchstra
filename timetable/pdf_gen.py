@@ -78,6 +78,28 @@ def _wrap_width(text: str, font_name: str, font_size: float, max_width: float) -
     return lines[:3]
 
 
+def _format_gap(prev_dt, curr_dt) -> tuple[str, str] | None:
+    if not prev_dt or not curr_dt:
+        return None
+    diff_mins = int(round((curr_dt - prev_dt).total_seconds() / 60.0))
+    if diff_mins < 0:
+        return None
+    if diff_mins < 120:
+        return (f"Overlap · {diff_mins}m apart" if diff_mins > 0 else "Same time overlap", "clash")
+    days, rem = divmod(diff_mins, 1440)
+    hrs, mins = divmod(rem, 60)
+    if prev_dt.date() == curr_dt.date():
+        lbl = f"{hrs}h {mins}m" if (hrs and mins) else (f"{hrs}h" if hrs else f"{mins}m")
+        return (f"Same day · {lbl} later", "tight" if diff_mins < 210 else "")
+    if days == 0:
+        return (f"{hrs} hrs later", "")
+    if days == 1 and hrs == 0:
+        return ("1 day later", "")
+    if hrs == 0:
+        return (f"{days} days later", "")
+    return (f"{days}d {hrs}h between papers", "")
+
+
 def build_pdf(index_number: str, entries: list[dict]) -> bytes:
     """Build a crisp light-paper PDF matching the Orchestra results card screenshot using Bricolage Grotesque."""
     _ensure_fonts()
@@ -222,13 +244,18 @@ def build_pdf(index_number: str, entries: list[dict]) -> bytes:
 
         return cy - 18
 
-    # Measure rows
+    # Measure rows (including subtle gap band between consecutive papers)
     row_records = []
-    for e in entries:
+    prev_dt = None
+    for idx_e, e in enumerate(entries):
+        curr_dt = _parse_dt(e)
+        gap_info = _format_gap(prev_dt, curr_dt) if (idx_e > 0 and prev_dt and curr_dt) else None
+        prev_dt = curr_dt
         t_lines = _wrap_width(e.get("course_title", "-"), F_REG, 7.8, cols[3][2] - 10)
         v_lines = _wrap_width(e.get("venue", "TBD"), F_BOLD, 7.4, cols[4][2] - 10)
-        rh = max(31, max(len(t_lines), len(v_lines)) * 10.5 + 16)
-        row_records.append((e, t_lines, v_lines, rh))
+        gap_h = 13 if gap_info else 0
+        rh = max(30, max(len(t_lines), len(v_lines)) * 10.5 + 14) + gap_h
+        row_records.append((e, t_lines, v_lines, rh, gap_info, gap_h))
 
     next_exam, countdown = _pick_next_exam(entries)
     header_h = 28
@@ -296,11 +323,29 @@ def build_pdf(index_number: str, entries: list[dict]) -> bytes:
             c.setFont(F_REG, 8.6)
             c.drawString(M + 14, ry_top - 25, "No matching examinations were found.")
         else:
-            for r_i, (e, t_lines, v_lines, rh) in enumerate(bucket):
-                if r_i > 0:
+            for r_i, (e, t_lines, v_lines, rh, gap_info, gap_h) in enumerate(bucket):
+                entry_top = ry_top
+                entry_h = rh
+                if r_i > 0 and gap_info:
+                    c.setStrokeColor(RULE)
+                    c.setLineWidth(0.5)
+                    c.setDash(2, 2)
+                    c.line(M + 10, ry_top - 0.5, M + CW - 10, ry_top - 0.5)
+                    c.setDash()
+                    g_text, g_cls = gap_info
+                    g_color = colors.HexColor("#B43838") if g_cls == "clash" else (
+                        colors.HexColor("#9E6A1C") if g_cls == "tight" else MUTED
+                    )
+                    c.setFillColor(g_color)
+                    c.setFont(F_BOLD, 5.7)
+                    c.drawString(M + 14, ry_top - 9.2, f"v  {g_text}")
+                    entry_top = ry_top - gap_h
+                    entry_h = rh - gap_h
+                elif r_i > 0:
                     c.setFillColor(RULE)
                     c.rect(M, ry_top, CW, 0.7, fill=1, stroke=0)
-                mid_y = ry_top - rh / 2.0 - 2.6
+
+                mid_y = entry_top - entry_h / 2.0 - 2.6
                 c.setFillColor(INK)
                 c.setFont(F_BOLD, 7.9)
                 c.drawString(cols[0][1], mid_y, str(e.get("exam_date", "-") or "-")[:18])
@@ -311,13 +356,13 @@ def build_pdf(index_number: str, entries: list[dict]) -> bytes:
                 c.setFont(F_BOLD, 8.0)
                 c.drawString(cols[2][1], mid_y, str(e.get("course_code", "") or "")[:12])
 
-                ty0 = ry_top - (rh - (len(t_lines) - 1) * 10.5) / 2.0 - 2.6
+                ty0 = entry_top - (entry_h - (len(t_lines) - 1) * 10.5) / 2.0 - 2.6
                 c.setFillColor(INK2)
                 c.setFont(F_REG, 7.8)
                 for li, line in enumerate(t_lines):
                     c.drawString(cols[3][1], ty0 - li * 10.5, line)
 
-                vy0 = ry_top - (rh - (len(v_lines) - 1) * 10.5) / 2.0 - 2.6
+                vy0 = entry_top - (entry_h - (len(v_lines) - 1) * 10.5) / 2.0 - 2.6
                 c.setFillColor(INK)
                 c.setFont(F_BOLD, 7.4)
                 for li, line in enumerate(v_lines):

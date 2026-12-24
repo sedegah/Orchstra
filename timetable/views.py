@@ -312,13 +312,19 @@ class PublishedTimetableView(View):
     def get(self, request):
         payload = _load_published_payload()
         if not payload["entries"]:
-            return JsonResponse({"available": False, "title": "", "course_codes": [], "total_exams": 0})
+            return JsonResponse({"available": False, "title": "", "course_codes": [], "course_titles": {}, "total_exams": 0})
+        course_titles = {}
+        for e in payload.get("entries", []):
+            code = e.get("course_code")
+            if code and code not in course_titles and e.get("course_title"):
+                course_titles[code] = e["course_title"]
         return JsonResponse({
             "available": True,
             "title": payload.get("title", "Examination Timetable"),
             "updated_at": payload.get("updated_at", ""),
             "total_exams": payload.get("total_exams", len(payload["entries"])),
             "course_codes": payload.get("course_codes", []),
+            "course_titles": course_titles,
         })
 
 

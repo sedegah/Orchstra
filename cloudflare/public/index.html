@@ -2161,7 +2161,7 @@
       body::before, body::after, #scroll-progress, .topbar-wrap, .hero, .studio,
       #results-skeleton, .site-foot, .result-head, .abtns, .stat-strip,
       .venue-toggle, .venue-list, #nfs, .clash-banner, .row-flag, .next-countdown,
-      #icsbtn, .pdf-suggest, .clear-saved, .ticket-dots, .mobile-actions, .mobile-nav, #mobile-empty-schedule, .ios-hint, .cookie-banner { display: none !important; }
+      #icsbtn, #sharebtn, .pdf-suggest, .clear-saved, .ticket-dots, .mobile-actions, .mobile-nav, #mobile-empty-schedule, .ios-hint, .cookie-banner { display: none !important; }
       .shell { max-width: none !important; padding: 0 !important; }
       body.has-results #results { display: block !important; margin: 0 !important; }
       body:not(.has-results) #results { display: none !important; }
@@ -2247,6 +2247,74 @@
     html[data-theme="dark"] .next-countdown { color: #0D1216; }
     html[data-theme="dark"] thead tr { border-bottom: 1.5px solid var(--gold); }
     html[data-theme="dark"] .drop-icon { box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.6); }
+
+    /* Subtle gap-between-papers pill */
+    tr.gap-row {
+      background: transparent !important;
+      border-top: none !important;
+      box-shadow: none !important;
+    }
+    tr.gap-row:hover { background: transparent !important; box-shadow: none !important; }
+    tr.gap-row td {
+      padding: 4px 18px !important;
+      border-top: 1px dashed var(--line);
+      text-align: left;
+      background: transparent !important;
+    }
+    .gap-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .gap-pill::before {
+      content: "↓";
+      color: var(--gold-ink);
+      font-size: 0.68rem;
+    }
+    .gap-pill.is-tight { color: var(--warn); }
+    .gap-pill.is-tight::before { color: var(--warn); }
+    .gap-pill.is-clash { color: var(--danger); }
+    .gap-pill.is-clash::before { color: var(--danger); content: "!"; }
+    .suggest-chip .sc-sub {
+      display: block;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--display);
+      font-size: 0.58rem;
+      font-weight: 400;
+      opacity: 0.72;
+      margin-top: 1px;
+    }
+    .suggest-chip.has-sub {
+      text-align: left;
+      padding: 5px 10px;
+      line-height: 1.25;
+    }
+    @media (max-width: 700px) {
+      tbody tr.gap-row {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 6px !important;
+        margin: -6px 0;
+      }
+      tbody tr.gap-row td {
+        border-top: none !important;
+        padding: 2px 0 !important;
+        justify-content: center !important;
+        text-align: center !important;
+      }
+      tbody tr.gap-row td::before { display: none !important; }
+      body[data-mview="schedule"] .abtns {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
 
     /* ── One-time Cookie & Storage Policy Banner ────────────────────────── */
     .cookie-banner {
@@ -2591,6 +2659,7 @@
         </div>
         <div class="abtns">
           <button type="button" class="btn-o" id="newbtn">New search</button>
+          <button type="button" class="btn-o" id="sharebtn">Copy link</button>
           <button type="button" class="btn-o" id="icsbtn">Add to Calendar</button>
           <button type="button" class="btn-o" id="printbtn">Print</button>
           <button type="button" class="btn-pdf" id="pdfbtn">Download PDF <span aria-hidden="true">↓</span></button>
@@ -2730,6 +2799,24 @@
     return _bricolageFontsPromise;
   }
 
+  function _pdfGapLabel(prevDt, currDt) {
+    if (!prevDt || !currDt) return null;
+    var diffMins = Math.round((currDt - prevDt) / 60000);
+    if (diffMins < 0) return null;
+    if (diffMins < 120) return { text: diffMins === 0 ? "Same time overlap" : ("Overlap - " + diffMins + "m apart"), cls: "clash" };
+    var days = Math.floor(diffMins / 1440);
+    var hrs = Math.floor((diffMins % 1440) / 60);
+    var mins = diffMins % 60;
+    if (sameCalendarDay(prevDt, currDt)) {
+      var lbl = hrs > 0 ? (hrs + "h" + (mins ? " " + mins + "m" : "")) : (mins + "m");
+      return { text: "Same day - " + lbl + " later", cls: diffMins < 210 ? "tight" : "" };
+    }
+    if (days === 0) return { text: hrs + " hrs later", cls: "" };
+    if (days === 1 && hrs === 0) return { text: "1 day later", cls: "" };
+    if (hrs === 0) return { text: days + " days later", cls: "" };
+    return { text: days + "d " + hrs + "h between papers", cls: "" };
+  }
+
   async function buildClientPdf(title, entries) {
     if (!window.jspdf || !window.jspdf.jsPDF) {
       window.print();
@@ -2748,6 +2835,7 @@
       throw new Error("Could not load Bricolage Grotesque font for PDF.");
     }
     doc.setFont(F, "normal");
+
     var pw = doc.internal.pageSize.getWidth();
     var ph = doc.internal.pageSize.getHeight();
     var m = 32;
@@ -2755,15 +2843,14 @@
     var nowStr = new Date().toLocaleDateString(undefined, { weekday: "short", year: "numeric", month: "short", day: "numeric" });
 
     var cols = [
-      { label: "DATE", x: m + 14, w: 92 },
-      { label: "TIME", x: m + 106, w: 58 },
-      { label: "COURSE", x: m + 164, w: 60 },
+      { label: "DATE", x: m + 14, w: 90 },
+      { label: "TIME", x: m + 104, w: 58 },
+      { label: "COURSE", x: m + 162, w: 62 },
       { label: "COURSE TITLE", x: m + 224, w: 168 },
       { label: "VENUE / MODE", x: m + 392, w: cw - 404 }
     ];
 
     function drawBgAndBrand(pageNum, totalPages) {
-      // Cool light architectural paper + faint grid lines
       doc.setFillColor(241, 242, 244);
       doc.rect(0, 0, pw, ph, "F");
       doc.setDrawColor(229, 231, 235);
@@ -2771,7 +2858,6 @@
       for (var gx = 0; gx <= pw; gx += 32) doc.line(gx, 0, gx, ph);
       for (var gy = 0; gy <= ph; gy += 32) doc.line(0, gy, pw, gy);
 
-      // Minimal geometric "O" logo + title
       doc.setFillColor(21, 23, 27);
       doc.roundedRect(m, 26, 26, 26, 6.5, 6.5, "F");
       doc.setDrawColor(140, 208, 226);
@@ -2782,7 +2868,6 @@
       doc.setFontSize(13.5);
       doc.setTextColor(20, 22, 26);
       doc.text("Orchestra", m + 34, 38);
-      doc.setFont(F, "bold");
       doc.setFontSize(6.2);
       doc.setTextColor(94, 101, 114);
       doc.text("PERSONAL EXAM TIMETABLE", m + 34, 48);
@@ -2792,7 +2877,6 @@
       doc.setFontSize(7.0);
       doc.text(meta, pw - m, 41, { align: "right" });
 
-      // Quiet footer
       doc.setFont(F, "normal");
       doc.setFontSize(6.8);
       doc.setTextColor(94, 101, 114);
@@ -2817,10 +2901,8 @@
 
     function drawNextCard(y, nextInfo) {
       var ch = 92;
-      // Solid polar-cyan offset shadow
       doc.setFillColor(43, 122, 142);
       doc.roundedRect(m + 4.5, y + 4.5, cw, ch, 11, 11, "F");
-      // Main dark card
       doc.setFillColor(21, 23, 27);
       doc.setDrawColor(20, 22, 26);
       doc.setLineWidth(1);
@@ -2832,7 +2914,6 @@
       doc.setTextColor(140, 208, 226);
       doc.text("NEXT EXAMINATION", m + 20, y + 22);
 
-      doc.setFont(F, "bold");
       doc.setFontSize(26);
       doc.setTextColor(255, 255, 255);
       doc.text(String(e.course_code || ""), m + 20, y + 54);
@@ -2859,12 +2940,11 @@
       var vx = m + cw - 20 - wV;
       var tx = vx - gap - wT;
       var dx = tx - gap - wD;
-      var boxes = [
+      [
         [dx, wD, "DATE", String(e.exam_date || "-").slice(0, 16)],
         [tx, wT, "TIME", String(e.exam_time || "-").slice(0, 9)],
         [vx, wV, "VENUE / MODE", String(e.venue || "TBD").slice(0, 22)]
-      ];
-      boxes.forEach(function (b) {
+      ].forEach(function (b) {
         doc.setFillColor(27, 30, 36);
         doc.setDrawColor(49, 54, 64);
         doc.setLineWidth(0.8);
@@ -2873,7 +2953,6 @@
         doc.setFontSize(5.5);
         doc.setTextColor(140, 208, 226);
         doc.text(b[2], b[0] + 8, boxY + 12);
-        doc.setFont(F, "bold");
         doc.setFontSize(7.4);
         doc.setTextColor(255, 255, 255);
         doc.text(b[3], b[0] + 8, boxY + 27);
@@ -2882,14 +2961,18 @@
       return y + ch + 18;
     }
 
-    // Pre-measure rows for accurate rounded card heights + pagination
     doc.setFont(F, "normal");
     doc.setFontSize(7.6);
-    var measured = entries.map(function (e) {
+    var prevDt = null;
+    var measured = entries.map(function (e, idx) {
+      var currDt = parseExamDateObj(e);
+      var gap = (idx > 0 && prevDt && currDt) ? _pdfGapLabel(prevDt, currDt) : null;
+      prevDt = currDt;
+      var gapH = gap ? 13 : 0;
       var tl = doc.splitTextToSize(String(e.course_title || "-"), cols[3].w - 10).slice(0, 3);
       var vl = doc.splitTextToSize(String(e.venue || "TBD"), cols[4].w - 8).slice(0, 3);
-      var rh = Math.max(31, Math.max(tl.length, vl.length) * 10.5 + 16);
-      return { e: e, tl: tl, vl: vl, rh: rh };
+      var rh = Math.max(30, Math.max(tl.length, vl.length) * 10.5 + 14) + gapH;
+      return { e: e, tl: tl, vl: vl, rh: rh, gap: gap, gapH: gapH };
     });
 
     var nextInfo = pickNext();
@@ -2924,13 +3007,11 @@
       var bodyH = bucket.length ? bucket.reduce(function (acc, r) { return acc + r.rh; }, 0) : 44;
       var tableH = headerH + bodyH;
 
-      // Solid dark offset shadow + white rounded card base
       doc.setFillColor(20, 22, 26);
       doc.roundedRect(m + 4.5, y + 4.5, cw, tableH, 11, 11, "F");
       doc.setFillColor(255, 255, 255);
       doc.roundedRect(m, y, cw, tableH, 11, 11, "F");
 
-      // Dark rounded-top header bar + cyan accent underline
       doc.setFillColor(21, 23, 27);
       doc.roundedRect(m, y, cw, headerH, 10, 10, "F");
       doc.rect(m, y + headerH - 10, cw, 10, "F");
@@ -2950,31 +3031,45 @@
         doc.text("No matching examinations were found.", m + 14, ry + 24);
       } else {
         bucket.forEach(function (r, rIdx) {
-          if (rIdx > 0) {
+          var entryY = ry;
+          var entryH = r.rh;
+          if (rIdx > 0 && r.gap) {
+            doc.setDrawColor(220, 224, 230);
+            doc.setLineWidth(0.5);
+            doc.setLineDashPattern([2, 2], 0);
+            doc.line(m + 10, ry, m + cw - 10, ry);
+            doc.setLineDashPattern([], 0);
+            if (r.gap.cls === "clash") doc.setTextColor(180, 56, 56);
+            else if (r.gap.cls === "tight") doc.setTextColor(158, 106, 28);
+            else doc.setTextColor(94, 101, 114);
+            doc.setFont(F, "bold");
+            doc.setFontSize(5.7);
+            doc.text("v  " + r.gap.text, m + 14, ry + 9);
+            entryY = ry + r.gapH;
+            entryH = r.rh - r.gapH;
+          } else if (rIdx > 0) {
             doc.setFillColor(228, 231, 236);
             doc.rect(m + 1, ry, cw - 2, 0.6, "F");
           }
-          var midY = ry + r.rh / 2 + 2.5;
+          var midY = entryY + entryH / 2 + 2.5;
           doc.setFont(F, "bold");
           doc.setFontSize(7.8);
           doc.setTextColor(20, 22, 26);
           doc.text(String(r.e.exam_date || "-").slice(0, 18), cols[0].x, midY);
-          doc.setFont(F, "bold");
           doc.setFontSize(7.6);
           doc.setTextColor(43, 122, 142);
           doc.text(String(r.e.exam_time || "-").slice(0, 9), cols[1].x, midY);
-          doc.setFont(F, "bold");
           doc.setFontSize(7.9);
           doc.setTextColor(20, 22, 26);
           doc.text(String(r.e.course_code || "").slice(0, 11), cols[2].x, midY);
 
-          var ty0 = ry + (r.rh - (r.tl.length - 1) * 10.5) / 2 + 2.5;
+          var ty0 = entryY + (entryH - (r.tl.length - 1) * 10.5) / 2 + 2.5;
           doc.setFont(F, "normal");
           doc.setFontSize(7.6);
           doc.setTextColor(43, 48, 56);
           r.tl.forEach(function (line, li) { doc.text(line, cols[3].x, ty0 + li * 10.5); });
 
-          var vy0 = ry + (r.rh - (r.vl.length - 1) * 10.5) / 2 + 2.5;
+          var vy0 = entryY + (entryH - (r.vl.length - 1) * 10.5) / 2 + 2.5;
           doc.setFont(F, "bold");
           doc.setFontSize(7.4);
           doc.setTextColor(20, 22, 26);
@@ -2983,7 +3078,6 @@
         });
       }
 
-      // Outer crisp dark border around whole rounded table card
       doc.setDrawColor(20, 22, 26);
       doc.setLineWidth(1.1);
       doc.roundedRect(m, y, cw, tableH, 11, 11, "S");
@@ -3001,6 +3095,7 @@
   var STORAGE_KEY = "orchestra_last_search_v1";
   var THEME_KEY = "orchestra_theme_v4";
   var detectedPdfCourses = [];
+  var courseTitlesMap = {};
   var publishedTitle = "Official Examination Timetable";
   var countdownTimer = null;
   var activeNextExamDate = null;
@@ -3205,26 +3300,43 @@
   function renderSuggestChips(overrideFilter) {
     var filterEl = document.getElementById("pdf-suggest-filter");
     var rawFilter = (typeof overrideFilter === "string") ? overrideFilter : (filterEl ? filterEl.value : "");
-    var filterVal = norm(rawFilter);
+    var trimmed = String(rawFilter || "").trim();
+    var filterCode = norm(trimmed);
+    var filterText = trimmed.toLowerCase();
     var wrap = document.getElementById("pdf-suggest-chips");
     var label = document.getElementById("pdf-suggest-label");
     wrap.innerHTML = "";
-    var list = detectedPdfCourses.filter(function (code) { return !filterVal || code.indexOf(filterVal) !== -1; });
+    var matchedByTitle = false;
+    var list = detectedPdfCourses.filter(function (code) {
+      if (!filterText) return true;
+      if (code.indexOf(filterCode) !== -1) return true;
+      var title = String(courseTitlesMap[code] || "").toLowerCase();
+      if (title && title.indexOf(filterText) !== -1) { matchedByTitle = true; return true; }
+      return false;
+    });
     if (label && detectedPdfCourses.length) {
-      label.textContent = filterVal
-        ? list.length + " matching \"" + filterVal + "\" · click to add"
+      label.textContent = filterText
+        ? list.length + " matching \"" + trimmed + "\" · click to add"
         : detectedPdfCourses.length + " courses ready · click to add";
     }
     if (!list.length) {
-      wrap.innerHTML = '<span style="font-size:.74rem;color:var(--muted)">No matching course codes found.</span>';
+      wrap.innerHTML = '<span style="font-size:.74rem;color:var(--muted)">No matching courses found — try a code or title word.</span>';
       return;
     }
     list.slice(0, 96).forEach(function (code) {
+      var title = courseTitlesMap[code] || "";
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "suggest-chip" + (courses.indexOf(code) !== -1 ? " is-added" : "");
+      btn.className = "suggest-chip" +
+        (courses.indexOf(code) !== -1 ? " is-added" : "") +
+        (matchedByTitle && title ? " has-sub" : "");
       btn.dataset.code = code;
-      btn.textContent = code;
+      if (title) btn.title = title;
+      if (matchedByTitle && title) {
+        btn.innerHTML = esc(code) + '<span class="sc-sub">' + esc(title) + "</span>";
+      } else {
+        btn.textContent = code;
+      }
       btn.addEventListener("click", function () {
         if (courses.indexOf(code) === -1) {
           addCourse(code);
@@ -3236,6 +3348,10 @@
             return c.firstChild && c.firstChild.nodeValue === code;
           });
           removeCourse(code, existing);
+        }
+        // Auto-focus cursor back into course input on pointer/desktop devices for rapid entry
+        if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+          ci.focus({ preventScroll: true });
         }
       });
       wrap.appendChild(btn);
@@ -3249,6 +3365,14 @@
       var payload = await getCfPublishedTimetable();
       publishedTitle = payload.title || "Official Examination Timetable";
       detectedPdfCourses = payload.course_codes || [];
+      courseTitlesMap = payload.course_titles || {};
+      if (!Object.keys(courseTitlesMap).length && Array.isArray(payload.entries)) {
+        payload.entries.forEach(function (e) {
+          if (e.course_code && !courseTitlesMap[e.course_code] && e.course_title) {
+            courseTitlesMap[e.course_code] = e.course_title;
+          }
+        });
+      }
       label.textContent = detectedPdfCourses.length + " courses ready · click to add";
       if (meta) meta.textContent = publishedTitle + " · updated " + (payload.updated_at || "recently") + ".";
       renderSuggestChips();
@@ -3468,8 +3592,16 @@
     });
 
     document.getElementById("rtitle").textContent = "Your personal timetable";
-    document.getElementById("rmeta").textContent = index + " · " + entries.length + " exam" +
-      (entries.length === 1 ? "" : "s") + " found · sorted chronologically";
+    var shortLabel = index;
+    if (/^\d{5,20}$/.test(String(index || "").trim())) {
+      shortLabel = String(index).trim();
+    } else if (/sem\s*1/i.test(String(index || ""))) {
+      shortLabel = "Sem 1, 2026/2027";
+    } else if (/(provisional|official|published|timetable)/i.test(String(index || ""))) {
+      shortLabel = "";
+    }
+    var countLabel = entries.length + " exam" + (entries.length === 1 ? "" : "s");
+    document.getElementById("rmeta").textContent = shortLabel ? (countLabel + " · " + shortLabel) : countLabel;
     document.getElementById("print-meta-id").textContent = index;
     document.getElementById("print-meta-total").textContent = entries.length;
     document.getElementById("print-timestamp").textContent = "Generated: " + new Date().toLocaleDateString(undefined, {
@@ -3532,12 +3664,45 @@
       banner.innerHTML = "";
     }
 
+    function formatGapBetween(prevDt, currDt) {
+      if (!prevDt || !currDt) return null;
+      var diffMins = Math.round((currDt - prevDt) / 60000);
+      if (diffMins < 0) return null;
+      if (diffMins < 120) {
+        return { text: diffMins === 0 ? "Same time overlap" : ("Overlap · " + diffMins + "m apart"), cls: "is-clash" };
+      }
+      var days = Math.floor(diffMins / 1440);
+      var hrs = Math.floor((diffMins % 1440) / 60);
+      var mins = diffMins % 60;
+      if (sameCalendarDay(prevDt, currDt)) {
+        var lbl = hrs > 0 ? (hrs + "h" + (mins ? " " + mins + "m" : "")) : (mins + "m");
+        return { text: "Same day · " + lbl + " later", cls: diffMins < 210 ? "is-tight" : "" };
+      }
+      if (days === 0) return { text: hrs + " hrs later", cls: "" };
+      if (days === 1 && hrs === 0) return { text: "1 day later", cls: "" };
+      if (hrs === 0) return { text: days + " days later", cls: "" };
+      return { text: days + "d " + hrs + "h between papers", cls: "" };
+    }
+
     var tbody = document.getElementById("tb");
     tbody.innerHTML = "";
     if (!entries.length) {
       tbody.innerHTML = '<tr><td colspan="5" class="empty-cell">No matching examinations were found for these course codes.</td></tr>';
     } else {
+      var prevDt = null;
       entries.forEach(function (entry, idx) {
+        var currDt = parseExamDateObj(entry);
+        if (idx > 0 && prevDt && currDt) {
+          var gap = formatGapBetween(prevDt, currDt);
+          if (gap) {
+            var gapRow = document.createElement("tr");
+            gapRow.className = "gap-row";
+            gapRow.innerHTML = '<td colspan="5"><span class="gap-pill ' + gap.cls + '">' + esc(gap.text) + "</span></td>";
+            tbody.appendChild(gapRow);
+          }
+        }
+        prevDt = currDt;
+
         var row = document.createElement("tr");
         row.style.setProperty("--row-i", idx);
         var flag = clashInfo.flags[idx];
@@ -3552,6 +3717,15 @@
           '<td class="td-venue" data-label="Venue / Mode">' + formatVenueCell(entry, idx) + "</td>";
         tbody.appendChild(row);
       });
+    }
+
+    // Update shareable URL query parameter (?c=CODE1,CODE2,...)
+    if (courses.length) {
+      try {
+        var shareUrl = new URL(window.location.href);
+        shareUrl.searchParams.set("c", courses.join(","));
+        history.replaceState(null, "", shareUrl.pathname + shareUrl.search + shareUrl.hash);
+      } catch (err) {}
     }
 
     var notFound = document.getElementById("nfs");
@@ -3685,6 +3859,22 @@
     }
   });
 
+  document.getElementById("sharebtn").addEventListener("click", async function () {
+    var btn = this;
+    var shareUrl = new URL(window.location.href);
+    if (courses.length) shareUrl.searchParams.set("c", courses.join(","));
+    shareUrl.hash = isMobileView() ? "#schedule" : "";
+    var text = shareUrl.toString();
+    var orig = btn.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = "Link copied!";
+    } catch (err) {
+      window.prompt("Copy this shareable timetable link:", text);
+      return;
+    }
+    setTimeout(function () { btn.textContent = orig; }, 1800);
+  });
   document.getElementById("icsbtn").addEventListener("click", downloadIcs);
   document.getElementById("printbtn").addEventListener("click", triggerPrint);
   document.getElementById("newbtn").addEventListener("click", function () {
@@ -3692,7 +3882,13 @@
     results.classList.remove("is-entering");
     document.body.classList.remove("has-results");
     startCountdown(null);
-    document.getElementById("search").scrollIntoView({ behavior: "smooth", block: "start" });
+    try {
+      var cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete("c");
+      history.replaceState(null, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+    } catch (err) {}
+    if (isMobileView()) setMobileView("build");
+    else document.getElementById("search").scrollIntoView({ behavior: "smooth", block: "start" });
     document.getElementById("idx").focus({ preventScroll: true });
   });
 
@@ -3833,6 +4029,24 @@
   setMobileView(initialHash || "home", true);
 
   restoreState();
+
+  /* ── Load Shared Timetable Link (?c=CODE1,CODE2,...) ────────────────── */
+  (function initSharedLink() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var raw = params.get("c");
+      if (!raw) return;
+      var shared = raw.split(",").map(norm).filter(Boolean);
+      if (!shared.length) return;
+      courses = Array.from(new Set(shared));
+      renderCourses();
+      setMode("published", true);
+      // Submit form cleanly once page initializes
+      setTimeout(function () {
+        document.getElementById("form").dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+      }, 120);
+    } catch (err) {}
+  })();
 
   /* ── PWA: Service Worker, Install Prompt, Offline Status ────────────── */
   (function initPwa() {
