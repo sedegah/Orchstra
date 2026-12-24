@@ -3,6 +3,7 @@
 Usage:
     python scripts/build_cloudflare.py
 """
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -10,6 +11,8 @@ SRC = ROOT / "templates" / "index.html"
 DST = ROOT / "cloudflare" / "public" / "index.html"
 
 html = SRC.read_text(encoding="utf-8")
+ga_id = os.environ.get("GA_MEASUREMENT_ID", "").strip()
+html = html.replace("{{ ga_measurement_id|default:'' }}", ga_id)
 
 CLIENT_JS = r"""
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
@@ -361,6 +364,7 @@ old_lookup = """    try {
       if (!pubRes.ok) { showErr(pubData.error || "Lookup error (" + pubRes.status + ")."); return; }
       lastPay = { index_number: pubData.title || publishedTitle, entries: pubData.entries };
       lastEntries = pubData.entries || [];
+      window.orchestraTrack("timetable_generated", { mode: "published", course_count: courses.length, exam_count: lastEntries.length });
       show(pubData.source || publishedTitle, pubData);
     } catch (err) {"""
 new_lookup = """    try {
@@ -370,6 +374,7 @@ new_lookup = """    try {
       var pubData = { index_number: payload.title || publishedTitle, source: payload.title || publishedTitle, total: matched.length, entries: matched };
       lastPay = { index_number: pubData.title || publishedTitle, entries: matched };
       lastEntries = matched;
+      window.orchestraTrack("timetable_generated", { mode: "published", course_count: courses.length, exam_count: matched.length });
       show(pubData.source || publishedTitle, pubData);
     } catch (err) {"""
 assert old_lookup in html, "old_lookup not found"
@@ -416,6 +421,7 @@ old_dl = """    try {
       anchor.click();
       anchor.remove();
       URL.revokeObjectURL(url);
+      window.orchestraTrack("pdf_downloaded", { mode: currentMode, exam_count: lastEntries.length });
     } catch (err) {"""
 new_dl = """    try {
       var title = (lastPay && lastPay.index_number) ? lastPay.index_number : publishedTitle;
@@ -432,6 +438,7 @@ new_dl = """    try {
           }
         }
         doc.save(pdfName);
+        window.orchestraTrack("pdf_downloaded", { mode: currentMode, exam_count: lastEntries.length });
       }
     } catch (err) {"""
 assert old_dl in html, "old_dl not found"

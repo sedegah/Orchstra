@@ -13,7 +13,48 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/pwa/icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%231E2128'/%3E%3Cstop offset='100%25' stop-color='%230E0F12'/%3E%3C/linearGradient%3E%3ClinearGradient id='o' x1='10' y1='10' x2='54' y2='54' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23F4F6F8'/%3E%3Cstop offset='52%25' stop-color='%23A8DBE9'/%3E%3Cstop offset='100%25' stop-color='%234D9EB5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='17' y='17' width='30' height='30' rx='13' fill='none' stroke='url(%23o)' stroke-width='7.5'/%3E%3C/svg%3E" />
   <title>Orchestra</title>
-  <meta name="description" content="Orchestra generates your personal examination timetable from the STS timetable portal or an uploaded timetable PDF." />
+  <meta name="description" content="Orchestra generates your personal examination timetable from the STS timetable portal or the preloaded timetable." />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Orchestra — Personal Exam Timetable" />
+  <meta property="og:description" content="Generate a clean, chronological personal exam timetable with gap indicators, calendar export, shareable links, and printable PDF." />
+  <meta property="og:image" content="/pwa/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Orchestra — Personal Exam Timetable" />
+  <meta name="twitter:description" content="Generate a clean, chronological personal exam timetable with gap indicators, calendar export, shareable links, and printable PDF." />
+  <meta name="twitter:image" content="/pwa/icon-512.png" />
+  <meta name="ga-measurement-id" content="{{ ga_measurement_id|default:'' }}" />
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    window.orchestraTrack = function (name, params) {
+      if (typeof window.gtag === "function" && window._gaEnabled) {
+        try { window.gtag("event", name, params || {}); } catch (e) {}
+      }
+    };
+    (function () {
+      var meta = document.querySelector('meta[name="ga-measurement-id"]');
+      var id = meta ? (meta.getAttribute("content") || "").trim() : "";
+      if (!/^G-[A-Z0-9]{6,20}$/i.test(id)) return;
+      var stored = "";
+      try { stored = localStorage.getItem("orchestra_analytics_consent_v1") || ""; } catch (e) {}
+      gtag("consent", "default", {
+        analytics_storage: stored === "denied" ? "denied" : (stored === "granted" ? "granted" : "denied"),
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        wait_for_update: 500
+      });
+      gtag("js", new Date());
+      gtag("config", id, { send_page_view: true, anonymize_ip: true });
+      window._gaEnabled = true;
+      window._gaId = id;
+      var s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
+      document.head.appendChild(s);
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -96,26 +137,36 @@
     }
 
     /* ── Custom Minimal Scrollbars (Chromium / Safari / Firefox) ─────────── */
-    * {
-      scrollbar-width: thin;
-      scrollbar-color: var(--scroll-thumb) transparent;
+    /* Gate standard properties so Chromium 121+ doesn't ignore ::-webkit-scrollbar
+       and fall back to native OS scrollbars with arrow buttons. */
+    @supports not selector(::-webkit-scrollbar) {
+      * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--scroll-thumb) transparent;
+      }
     }
     html::-webkit-scrollbar,
     body::-webkit-scrollbar {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
     }
     ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
     }
-    ::-webkit-scrollbar-track {
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-track-piece {
       background: transparent;
+      margin: 8px;
     }
-    ::-webkit-scrollbar-button {
-      display: none;
-      width: 0;
-      height: 0;
+    ::-webkit-scrollbar-button,
+    ::-webkit-scrollbar-button:single-button,
+    ::-webkit-scrollbar-button:start:decrement,
+    ::-webkit-scrollbar-button:end:increment {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+      background: transparent !important;
     }
     ::-webkit-scrollbar-corner {
       background: transparent;
@@ -123,21 +174,23 @@
     ::-webkit-scrollbar-thumb {
       background-color: var(--scroll-thumb);
       border-radius: 999px;
-      border: 2px solid transparent;
+      border: 1.5px solid transparent;
       background-clip: content-box;
+      min-height: 28px;
       transition: background-color 0.2s var(--ease);
     }
     ::-webkit-scrollbar-thumb:hover {
       background-color: var(--scroll-thumb-hover);
-      border: 1.5px solid transparent;
+      border: 1px solid transparent;
       background-clip: content-box;
     }
     ::-webkit-scrollbar-thumb:active {
       background-color: var(--gold-bright);
     }
-    /* Slightly finer inside compact panels (course tray, venue dropdown, table) */
+    /* Finer inside compact panels (course tray, venue dropdown, table) */
     .pdf-suggest-chips::-webkit-scrollbar,
-    .venue-list::-webkit-scrollbar {
+    .venue-list::-webkit-scrollbar,
+    .tw::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
@@ -1454,11 +1507,21 @@
 
     .result-head {
       display: flex;
-      align-items: flex-end;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 22px;
+    }
+    .result-head-top { min-width: 0; }
+    .result-subrow {
+      display: flex;
+      align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 20px;
-      margin-bottom: 20px;
+      gap: 14px 20px;
+      margin-top: 2px;
     }
     .result-kicker {
       font-family: var(--mono);
@@ -1469,7 +1532,7 @@
       color: var(--gold-ink);
     }
     .rt {
-      margin: 4px 0 6px;
+      margin: 4px 0 0;
       font-size: clamp(2rem, 3.6vw, 2.9rem);
       font-weight: 800;
       line-height: 0.98;
@@ -1481,15 +1544,27 @@
       font-family: var(--mono);
       font-size: 0.72rem;
     }
-    .abtns { display: flex; flex-wrap: wrap; gap: 9px; }
+    .abtns {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-left: auto;
+    }
     .btn-o {
-      padding: 10px 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      height: 40px;
+      padding: 0 16px;
       border: 1.5px solid var(--line-strong);
       border-radius: var(--radius-sm);
       background: var(--surface);
       color: var(--ink);
       font-weight: 700;
       font-size: 0.82rem;
+      line-height: 1;
       transition: background 0.18s var(--ease), transform 0.18s var(--ease), color 0.18s var(--ease);
     }
     .btn-o:hover { background: var(--navy); color: var(--on-navy); transform: translateY(-1px); }
@@ -1497,18 +1572,22 @@
     .btn-pdf {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      height: 40px;
       gap: 8px;
-      padding: 10px 18px;
+      padding: 0 18px;
       border: 1.5px solid var(--navy);
       border-radius: var(--radius-sm);
       background: var(--gold);
       color: #FFFFFF;
       font-weight: 800;
       font-size: 0.82rem;
-      box-shadow: 3px 3px 0 var(--navy);
+      line-height: 1;
+      box-shadow: 2px 2px 0 var(--navy);
       transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
     }
-    .btn-pdf:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--navy); }
+    .btn-pdf:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--navy); }
     html[data-theme="dark"] .btn-pdf { background: var(--gold); color: #0D1216; border-color: var(--gold-bright); box-shadow: 0 6px 18px -8px rgba(124, 196, 216, 0.35); }
 
     /* Stat Strip */
@@ -1652,6 +1731,7 @@
     /* Results Table */
     .tw {
       overflow-x: auto;
+      overflow-y: hidden;
       border: 2px solid var(--line-strong);
       border-radius: var(--radius-lg);
       background: var(--surface);
@@ -1659,6 +1739,8 @@
     }
     table { width: 100%; border-collapse: collapse; text-align: left; }
     thead tr { background: var(--navy); border-bottom: 2.5px solid var(--gold); }
+    thead th:first-child { border-top-left-radius: calc(var(--radius-lg) - 2px); }
+    thead th:last-child { border-top-right-radius: calc(var(--radius-lg) - 2px); }
     thead th {
       padding: 14px 18px;
       color: var(--gold-bright);
@@ -1765,9 +1847,16 @@
       font-size: 0.64rem;
       font-weight: 600;
       letter-spacing: 0.04em;
+      line-height: 1.65;
       color: var(--muted);
     }
-    .site-foot a { text-decoration: none; border-bottom: 1px solid var(--line-strong); color: var(--ink); }
+    .site-foot a {
+      text-decoration: none;
+      padding-bottom: 1px;
+      border-bottom: 1px solid var(--line-strong);
+      color: var(--ink);
+      transition: color 0.16s var(--ease), border-color 0.16s var(--ease);
+    }
     .site-foot a:hover { color: var(--gold-ink); border-color: var(--gold-ink); }
 
     .print-header, .print-footer { display: none; }
@@ -2079,15 +2168,22 @@
         margin-top: 18px;
         animation: panel-in 0.28s var(--ease) both;
       }
+      body[data-mview="schedule"] .result-subrow {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
       body[data-mview="schedule"] .abtns {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
         width: 100%;
+        margin-left: 0;
       }
       body[data-mview="schedule"] .abtns .btn-pdf { grid-column: 1 / -1; }
       body[data-mview="schedule"] .btn-o,
       body[data-mview="schedule"] .btn-pdf {
+        height: auto;
         min-height: 44px;
         padding: 0 8px;
         font-size: 0.78rem;
@@ -2110,6 +2206,9 @@
       }
       body[data-mview="guide"] .site-foot {
         display: flex !important;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
         margin-top: 22px;
         padding-top: 16px;
         font-size: 0.68rem;
@@ -2651,15 +2750,17 @@
       </div>
 
       <div class="result-head">
-        <div>
+        <div class="result-head-top">
           <div class="result-kicker">Your schedule</div>
           <h2 class="rt" id="rtitle">Your personal timetable</h2>
-          <p class="rmeta" id="rmeta"></p>
         </div>
-        <div class="abtns">
-          <button type="button" class="btn-o" id="sharebtn">Copy link</button>
-          <button type="button" class="btn-o" id="icsbtn">Add to Calendar</button>
-          <button type="button" class="btn-pdf" id="pdfbtn">Download PDF <span aria-hidden="true">↓</span></button>
+        <div class="result-subrow">
+          <p class="rmeta" id="rmeta"></p>
+          <div class="abtns">
+            <button type="button" class="btn-o" id="sharebtn">Copy link</button>
+            <button type="button" class="btn-o" id="icsbtn">Add to Calendar</button>
+            <button type="button" class="btn-pdf" id="pdfbtn">Download PDF <span aria-hidden="true">↓</span></button>
+          </div>
         </div>
       </div>
 
@@ -2712,7 +2813,7 @@
   </main>
 
   <footer class="site-foot">
-    <span>Orchestra — exam season, composed.</span>
+    <span>Orchestra · Built by <a href="https://github.com/sedegah" target="_blank" rel="noopener noreferrer">Kimathi Sedegah</a></span>
     <span><a href="https://sts.ug.edu.gh/timetable/all" target="_blank" rel="noopener">Official STS portal</a> · <button type="button" class="foot-policy-btn" id="open-cookie-policy">Cookie policy</button> · Always confirm final venues on notice boards.</span>
   </footer>
 </div>
@@ -2740,20 +2841,20 @@
   <div class="cookie-row">
     <div class="cookie-copy">
       <div class="cookie-title" id="cookie-title">Cookie &amp; Storage Policy</div>
-      <p>Orchestra uses essential browser storage to remember your theme, courses, and offline timetable. No tracking or ad cookies.</p>
+      <p>Orchestra uses essential storage for your theme, courses, and offline timetable, plus optional usage analytics. <button type="button" class="foot-policy-btn" id="cookie-toggle-details" aria-expanded="false" aria-controls="cookie-details">Details</button></p>
     </div>
     <div class="cookie-actions">
-      <button type="button" class="cookie-link" id="cookie-toggle-details" aria-expanded="false" aria-controls="cookie-details">Details</button>
-      <button type="button" class="cookie-accept" id="cookie-accept">Got it</button>
+      <button type="button" class="cookie-link" id="cookie-decline">Essential only</button>
+      <button type="button" class="cookie-accept" id="cookie-accept">Accept</button>
     </div>
   </div>
   <div class="cookie-details" id="cookie-details">
-    What we store on your device only:
+    What we store:
     <ul>
       <li><strong>Theme preference</strong> (light or dark mode).</li>
       <li><strong>Last search &amp; courses</strong> so you don't have to re-type them (removable via <em>Clear saved</em>).</li>
       <li><strong>Offline timetable cache</strong> for viewing your schedule when offline via the installed app.</li>
-      <li><strong>Policy acknowledgment</strong> so this notice only appears once.</li>
+      <li><strong>Usage analytics (optional)</strong> via Google Analytics to understand feature usage without ad cookies or student index numbers.</li>
     </ul>
   </div>
 </aside>
@@ -2810,6 +2911,7 @@
     var next = cur === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
     try { localStorage.setItem(THEME_KEY, next); } catch (err) {}
+    window.orchestraTrack("theme_toggled", { theme: next });
   });
 
   /* ── Local Persistence ──────────────────────────────────────────────── */
@@ -2936,12 +3038,63 @@
     bumpCount();
   }
 
+  function isValidCourseCode(value) {
+    var code = norm(value);
+    if (!code) return false;
+    if (detectedPdfCourses.indexOf(code) !== -1) return true;
+    return /^[A-Z]{2,6}\d{2,4}[A-Z]?$/.test(code);
+  }
+
+  function getMatchingCourses(rawFilter) {
+    var trimmed = String(rawFilter || "").trim();
+    var filterCode = norm(trimmed);
+    var filterText = trimmed.toLowerCase();
+    return detectedPdfCourses.filter(function (code) {
+      if (!filterText) return true;
+      if (code.indexOf(filterCode) !== -1) return true;
+      var title = String(courseTitlesMap[code] || "").toLowerCase();
+      return Boolean(title && title.indexOf(filterText) !== -1);
+    });
+  }
+
+  function clearSearchFilter() {
+    var filterEl = document.getElementById("pdf-suggest-filter");
+    if (filterEl) filterEl.value = "";
+    renderSuggestChips("");
+  }
+
   ci.addEventListener("keydown", function (event) {
-    if (["Enter", ",", " "].indexOf(event.key) !== -1) {
+    if (event.key === " ") {
+      // Allow multi-word title searches (e.g. "data structures"); only commit when input is a course code
+      var spaceVal = ci.value.trim();
+      if (spaceVal && isValidCourseCode(spaceVal)) {
+        event.preventDefault();
+        addCourse(spaceVal);
+        ci.value = "";
+        clearSearchFilter();
+      }
+      return;
+    }
+    if (event.key === "Enter" || event.key === ",") {
       event.preventDefault();
       var value = ci.value.trim().replace(/,/g, "");
-      if (value) addCourse(value);
-      ci.value = "";
+      if (!value) return;
+      if (isValidCourseCode(value)) {
+        addCourse(value);
+        ci.value = "";
+        clearSearchFilter();
+      } else if (currentMode === "published") {
+        var matches = getMatchingCourses(value);
+        if (matches.length === 1) {
+          addCourse(matches[0]);
+          ci.value = "";
+          clearSearchFilter();
+        }
+      } else {
+        // In STS portal mode, keep requiring valid course codes (ignore partial title words)
+        showErr('"' + value + '" doesn\'t look like a course code (e.g. DCIT204).');
+      }
+      return;
     }
     if (event.key === "Backspace" && !ci.value && courses.length) {
       courses.pop();
@@ -2952,12 +3105,27 @@
   ci.addEventListener("paste", function (event) {
     event.preventDefault();
     var text = (event.clipboardData || window.clipboardData).getData("text");
-    text.split(/[\n,\s]+/).forEach(function (part) { if (part.trim()) addCourse(part.trim()); });
-    ci.value = "";
+    var parts = text.split(/[\n,\s]+/).map(function (part) { return part.trim(); }).filter(Boolean);
+    var addedAny = false;
+    parts.forEach(function (part) {
+      if (isValidCourseCode(part)) { addCourse(part); addedAny = true; }
+    });
+    if (addedAny) {
+      ci.value = "";
+      clearSearchFilter();
+    } else {
+      ci.value = text.trim();
+      renderSuggestChips(ci.value);
+    }
   });
   ci.addEventListener("blur", function () {
     var value = ci.value.trim();
-    if (value) { addCourse(value); ci.value = ""; }
+    // Never turn a partial title search (like "network") into a course chip on blur
+    if (value && isValidCourseCode(value)) {
+      addCourse(value);
+      ci.value = "";
+      clearSearchFilter();
+    }
   });
   cbox.addEventListener("click", function () { ci.focus(); });
 
@@ -3008,6 +3176,10 @@
       } else {
         btn.textContent = code;
       }
+      btn.addEventListener("mousedown", function (event) {
+        // Prevent #ci from blurring before click fires when selecting a suggested course
+        event.preventDefault();
+      });
       btn.addEventListener("click", function () {
         if (courses.indexOf(code) === -1) {
           addCourse(code);
@@ -3110,7 +3282,20 @@
     event.preventDefault();
     hideErr();
     var typed = ci.value.trim();
-    if (typed) { addCourse(typed); ci.value = ""; }
+    if (typed) {
+      if (isValidCourseCode(typed)) {
+        addCourse(typed);
+        ci.value = "";
+        clearSearchFilter();
+      } else if (currentMode === "published") {
+        var submitMatches = getMatchingCourses(typed);
+        if (submitMatches.length === 1) {
+          addCourse(submitMatches[0]);
+          ci.value = "";
+          clearSearchFilter();
+        }
+      }
+    }
     if (!courses.length) {
       showErr("Add at least one course code first.");
       ci.focus();
@@ -3138,6 +3323,7 @@
         var data = await readJson(response);
         if (!response.ok) { showErr(data.error || "Server error (" + response.status + ")."); return; }
         lastEntries = data.entries || [];
+        window.orchestraTrack("timetable_generated", { mode: "sts", course_count: courses.length, exam_count: lastEntries.length });
         show(index, data);
       } catch (err) {
         showErr("Network error: " + err.message);
@@ -3162,6 +3348,7 @@
       if (!pubRes.ok) { showErr(pubData.error || "Lookup error (" + pubRes.status + ")."); return; }
       lastPay = { index_number: pubData.title || publishedTitle, entries: pubData.entries };
       lastEntries = pubData.entries || [];
+      window.orchestraTrack("timetable_generated", { mode: "published", course_count: courses.length, exam_count: lastEntries.length });
       show(pubData.source || publishedTitle, pubData);
     } catch (err) {
       showErr("Lookup error: " + err.message);
@@ -3592,6 +3779,7 @@
       anchor.click();
       anchor.remove();
       URL.revokeObjectURL(url);
+      window.orchestraTrack("pdf_downloaded", { mode: currentMode, exam_count: lastEntries.length });
     } catch (err) {
       showErr("PDF error: " + err.message);
     } finally {
@@ -3611,13 +3799,17 @@
     try {
       await navigator.clipboard.writeText(text);
       btn.textContent = "Link copied!";
+      window.orchestraTrack("share_link_copied", { course_count: courses.length });
     } catch (err) {
       window.prompt("Copy this shareable timetable link:", text);
       return;
     }
     setTimeout(function () { btn.textContent = orig; }, 1800);
   });
-  document.getElementById("icsbtn").addEventListener("click", downloadIcs);
+  document.getElementById("icsbtn").addEventListener("click", function () {
+    window.orchestraTrack("calendar_exported", { exam_count: lastEntries.length });
+    downloadIcs();
+  });
 
   /* ── Preview Ticket Carousel ────────────────────────────────────────── */
   (function initPreviewTicket() {
@@ -3819,12 +4011,32 @@
   /* ── One-time Cookie & Storage Policy Banner ────────────────────────── */
   (function initCookiePolicy() {
     var KEY = "orchestra_cookie_ack_v1";
+    var CONSENT_KEY = "orchestra_analytics_consent_v1";
     var banner = document.getElementById("cookie-banner");
     var acceptBtn = document.getElementById("cookie-accept");
+    var declineBtn = document.getElementById("cookie-decline");
     var detailsBtn = document.getElementById("cookie-toggle-details");
     var details = document.getElementById("cookie-details");
     var reopenBtn = document.getElementById("open-cookie-policy");
     if (!banner) return;
+
+    function applyChoice(consentValue) {
+      try {
+        localStorage.setItem(KEY, "1");
+        localStorage.setItem(CONSENT_KEY, consentValue);
+      } catch (err) {}
+      if (typeof window.gtag === "function" && window._gaEnabled) {
+        try {
+          window.gtag("consent", "update", { analytics_storage: consentValue });
+        } catch (err) {}
+      }
+      banner.classList.remove("is-visible");
+      if (details) details.classList.remove("is-open");
+      if (detailsBtn) {
+        detailsBtn.setAttribute("aria-expanded", "false");
+        detailsBtn.textContent = "Details";
+      }
+    }
 
     var accepted = false;
     try { accepted = localStorage.getItem(KEY) === "1"; } catch (err) {}
@@ -3833,12 +4045,10 @@
     }
 
     if (acceptBtn) {
-      acceptBtn.addEventListener("click", function () {
-        try { localStorage.setItem(KEY, "1"); } catch (err) {}
-        banner.classList.remove("is-visible");
-        if (details) details.classList.remove("is-open");
-        if (detailsBtn) detailsBtn.setAttribute("aria-expanded", "false");
-      });
+      acceptBtn.addEventListener("click", function () { applyChoice("granted"); });
+    }
+    if (declineBtn) {
+      declineBtn.addEventListener("click", function () { applyChoice("denied"); });
     }
     if (detailsBtn && details) {
       detailsBtn.addEventListener("click", function () {

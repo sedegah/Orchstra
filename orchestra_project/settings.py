@@ -89,6 +89,8 @@ CORS_ALLOW_ALL_ORIGINS = DEBUG and not CORS_ALLOWED_ORIGINS
 MAX_PDF_UPLOAD_MB = config("MAX_PDF_UPLOAD_MB", default=20, cast=int)
 RATE_LIMIT_PER_MIN = config("RATE_LIMIT_PER_MIN", default=30, cast=int)
 ADMIN_UPLOAD_TOKEN = config("ADMIN_UPLOAD_TOKEN", default="")
+GA_MEASUREMENT_ID = config("GA_MEASUREMENT_ID", default="").strip()
+SITE_URL = config("SITE_URL", default="").strip().rstrip("/")
 
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": [

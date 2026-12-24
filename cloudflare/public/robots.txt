@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /__check-discrepancies
+
+Sitemap: https://orchestra.sedegahkimathi.workers.dev/sitemap.xml

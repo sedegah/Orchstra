@@ -1,4 +1,4 @@
-const CACHE_NAME = "orchestra-cf-v15";
+const CACHE_NAME = "orchestra-cf-v18";
 const PRECACHE_URLS = [
   "/",
   "/timetable.json",
@@ -34,6 +34,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
+  if (url.pathname === "/sitemap.xml" || url.pathname === "/robots.txt") return;
 
   // Navigation: network-first so updates land immediately, offline falls back to cached shell
   if (request.mode === "navigate" || url.pathname === "/") {

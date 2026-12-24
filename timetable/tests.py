@@ -313,3 +313,31 @@ class PublishedTimetableTests(TestCase):
         self.assertEqual(bad.status_code, 403)
         wrong = self.client.post(reverse("publish"), HTTP_X_ADMIN_TOKEN="wrong")
         self.assertEqual(wrong.status_code, 403)
+
+
+class SeoAndAnalyticsTests(SimpleTestCase):
+    @override_settings(SITE_URL="https://orchstra.onrender.com")
+    def test_sitemap_xml(self):
+        response = self.client.get(reverse("sitemap"))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("application/xml", response["Content-Type"])
+        body = response.content.decode("utf-8")
+        self.assertIn("<urlset", body)
+        self.assertIn("https://orchstra.onrender.com/", body)
+
+    @override_settings(SITE_URL="https://orchstra.onrender.com")
+    def test_robots_txt(self):
+        response = self.client.get(reverse("robots"))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("text/plain", response["Content-Type"])
+        body = response.content.decode("utf-8")
+        self.assertIn("Sitemap: https://orchstra.onrender.com/sitemap.xml", body)
+
+    @override_settings(GA_MEASUREMENT_ID="G-TEST123456")
+    def test_home_injects_ga_measurement_id(self):
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        body = response.content.decode("utf-8")
+        self.assertIn('name="ga-measurement-id" content="G-TEST123456"', body)
+        self.assertIn("https://github.com/sedegah", body)
+        self.assertIn("Kimathi Sedegah", body)

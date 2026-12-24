@@ -24,3 +24,7 @@ services:
         value: "10000"
       - key: DB_PATH
         value: "/app/orchestra.db"
+      - key: SITE_URL
+        value: "https://orchstra.onrender.com"
+      - key: GA_MEASUREMENT_ID
+        sync: false
