@@ -30,7 +30,7 @@ def build_pdf(index_number: str, entries: list[dict]) -> bytes:
     content += "1 1 1 rg\n"
     content += txt_op(MARGIN, PH-42, 22, "ORCHESTRA", bold=True)
     content += "0.898 0.753 0.482 rg\n"
-    content += txt_op(MARGIN, PH-60, 9.5, "Personal Examination Timetable  |  University of Ghana")
+    content += txt_op(MARGIN, PH-60, 9.5, "Personal Examination Timetable")
 
     content += rect_op(MARGIN, PH-115, PW-2*MARGIN, 30, 0.082, 0.145, 0.302)
     content += "0.95 0.95 0.98 rg\n"
@@ -81,7 +81,7 @@ def build_pdf(index_number: str, entries: list[dict]) -> bytes:
     content += rect_op(0, 0, PW, 28, 0.094, 0.169, 0.341)
     content += rect_op(0, 27, PW, 1, 0.898, 0.753, 0.482)
     content += "1 1 1 rg\n"
-    content += txt_op(MARGIN, 10, 7.5, "Orchestra | Personal Examination Timetable | sts.ug.edu.gh")
+    content += txt_op(MARGIN, 10, 7.5, "Orchestra | Personal Examination Timetable")
 
     cb = content.encode("latin-1", errors="replace")
     out = io.BytesIO()

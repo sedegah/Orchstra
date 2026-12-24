@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0E0E0E" />
+  <meta name="theme-color" content="#050505" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230E0E0E'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23FF4E2A' stroke-width='5'/%3E%3Cpath d='M18 46 46 18' stroke='%23FF4E2A' stroke-width='5'/%3E%3C/svg%3E" />
   <title>Orchestra — Your exams, in order.</title>
   <meta name="description" content="Orchestra generates your personal examination timetable from the STS timetable portal or an uploaded timetable PDF." />
@@ -13,9 +13,11 @@
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem("orchestra_theme_v1");
+        var saved = localStorage.getItem("orchestra_theme_v2");
         if (saved === "dark" || saved === "light") {
           document.documentElement.setAttribute("data-theme", saved);
+        } else {
+          document.documentElement.setAttribute("data-theme", "dark");
         }
       } catch (e) {}
     })();
@@ -23,11 +25,11 @@
   <style>
     /* ── Design Tokens (Light / Dark) ───────────────────────────────────── */
     :root {
-      --bg: #F4F1EA;
-      --bg-grid: rgba(14, 14, 14, 0.055);
-      --surface: #FFFFFF;
-      --surface-2: #EAE5DA;
-      --surface-tint: rgba(244, 241, 234, 0.90);
+      --bg: #E5E0D6;
+      --bg-grid: rgba(14, 14, 14, 0.065);
+      --surface: #F7F4EE;
+      --surface-2: #D9D3C7;
+      --surface-tint: rgba(229, 224, 214, 0.92);
       --ink: #0E0E0E;
       --ink-2: #242424;
       --muted: #5C5954;
@@ -56,29 +58,29 @@
     }
 
     html[data-theme="dark"] {
-      --bg: #0A0A0A;
-      --bg-grid: rgba(255, 255, 255, 0.055);
-      --surface: #141414;
-      --surface-2: #1F1F1F;
-      --surface-tint: rgba(10, 10, 10, 0.90);
-      --ink: #F4F1EA;
-      --ink-2: #DFDAD0;
-      --muted: #9E998F;
-      --line: #2B2B2B;
-      --line-strong: #4A4A4A;
-      --shadow-solid: #FF4E2A;
-      --gold: #FF4E2A;
-      --gold-bright: #FF6242;
-      --gold-soft: rgba(255, 78, 42, 0.14);
-      --gold-ink: #FF6242;
-      --navy: #141414;
-      --navy-2: #242424;
-      --on-navy: #F4F1EA;
-      --on-navy-muted: rgba(244, 241, 234, 0.66);
-      --danger: #F97066;
-      --danger-soft: rgba(249, 112, 102, 0.12);
-      --warn: #FBBF24;
-      --warn-soft: rgba(251, 191, 36, 0.14);
+      --bg: #050505;
+      --bg-grid: rgba(255, 255, 255, 0.038);
+      --surface: #0C0C0C;
+      --surface-2: #151515;
+      --surface-tint: rgba(5, 5, 5, 0.92);
+      --ink: #F2EFE9;
+      --ink-2: #D4CFC5;
+      --muted: #8A857C;
+      --line: #1F1F1F;
+      --line-strong: #363636;
+      --shadow-solid: #D93818;
+      --gold: #D93818;
+      --gold-bright: #E84423;
+      --gold-soft: rgba(217, 56, 24, 0.13);
+      --gold-ink: #F05A3B;
+      --navy: #0B0B0B;
+      --navy-2: #1A1A1A;
+      --on-navy: #F2EFE9;
+      --on-navy-muted: rgba(242, 239, 233, 0.58);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.11);
+      --warn: #F59E0B;
+      --warn-soft: rgba(245, 158, 11, 0.12);
       --success: #4ADE80;
     }
 
@@ -120,10 +122,15 @@
       z-index: 0;
       pointer-events: none;
       background:
-        radial-gradient(circle at 82% 10%, rgba(232, 58, 20, 0.18), transparent 28rem),
-        radial-gradient(circle at 12% 72%, rgba(14, 14, 14, 0.08), transparent 32rem);
+        radial-gradient(circle at 82% 10%, rgba(217, 56, 24, 0.14), transparent 28rem),
+        radial-gradient(circle at 12% 72%, rgba(14, 14, 14, 0.08), transparent 34rem);
       animation: ambient-drift 20s ease-in-out infinite alternate;
       will-change: transform, opacity;
+    }
+    html[data-theme="dark"] body::after {
+      background:
+        radial-gradient(circle at 82% 10%, rgba(217, 56, 24, 0.11), transparent 26rem),
+        radial-gradient(circle at 14% 76%, rgba(12, 12, 12, 0.45), transparent 34rem);
     }
 
     ::selection { background: var(--gold-bright); color: #FFFFFF; }
@@ -1629,7 +1636,7 @@
       text-transform: uppercase;
     }
     .row-flag.is-clash { background: var(--danger); color: #FFFFFF; }
-    .row-flag.is-tight { background: var(--gold-bright); color: #FFFFFF; }
+    .row-flag.is-tight { background: var(--warn); color: #FFFFFF; }
 
     .venue-toggle {
       display: inline-block;
@@ -2059,7 +2066,7 @@
   var lastPay = null;
   var lastEntries = [];
   var STORAGE_KEY = "orchestra_last_search_v1";
-  var THEME_KEY = "orchestra_theme_v1";
+  var THEME_KEY = "orchestra_theme_v2";
   var detectedPdfCourses = [];
   var countdownTimer = null;
   var activeNextExamDate = null;
