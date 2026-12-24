@@ -35,7 +35,7 @@ def _rounded_rect_path(x: float, y: float, w: float, h: float, r: float) -> str:
 
 
 def build_pdf(index_number: str, entries: list[dict]) -> bytes:
-    """Dark Slate & Electric Indigo PDF matching the Orchestra UI."""
+    """Orchestra UI."""
     now = datetime.now().strftime("%a, %b %d, %Y")
     PW, PH = 595, 842
     MARGIN = 36
