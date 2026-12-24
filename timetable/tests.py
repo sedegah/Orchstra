@@ -243,3 +243,34 @@ class HardeningAndScanTests(SimpleTestCase):
         self.assertEqual(r1.status_code, 200)
         self.assertEqual(r2.status_code, 200)
         self.assertEqual(r3.status_code, 429)
+
+
+class PwaTests(SimpleTestCase):
+    def test_manifest_endpoint(self):
+        response = self.client.get(reverse("pwa_manifest"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/manifest+json")
+        data = json.loads(response.content.decode("utf-8"))
+        self.assertEqual(data["display"], "standalone")
+        self.assertEqual(data["start_url"], "/")
+        self.assertGreaterEqual(len(data["icons"]), 3)
+
+    def test_service_worker_endpoint(self):
+        response = self.client.get(reverse("pwa_sw"))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("javascript", response["Content-Type"])
+        self.assertEqual(response["Service-Worker-Allowed"], "/")
+
+    def test_pwa_icons_serve_png(self):
+        for name in ("icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"):
+            response = self.client.get(reverse("pwa_icon", args=[name]))
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response["Content-Type"], "image/png")
+            data = b"".join(response.streaming_content)
+            self.assertTrue(data.startswith(b"\x89PNG"))
+
+    def test_unknown_pwa_icon_404(self):
+        response = self.client.get(reverse("pwa_icon", args=["unknown.png"]))
+        self.assertEqual(response.status_code, 404)
+        traversal = self.client.get("/pwa/../settings.py")
+        self.assertEqual(traversal.status_code, 404)
