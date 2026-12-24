@@ -149,15 +149,29 @@ def build_pdf(index_number: str, entries: list[dict]) -> bytes:
             c.line(0, gy, PW, gy)
             gy += 32
 
-        # Minimal geometric "O" logo + title
+        # Baton-through-O circular logo mark + title (matches site palette)
         lx, ly, lsz = M, PH - 52, 26
+        lk = lsz / 512.0
+        lcx, lcy = lx + lsz / 2.0, ly + lsz / 2.0
         c.setFillColor(DARK)
-        c.roundRect(lx, ly, lsz, lsz, lsz * 0.25, fill=1, stroke=0)
-        inset = lsz * 0.27
-        rs = lsz - 2 * inset
+        c.circle(lcx, lcy, 256.0 * lk, fill=1, stroke=0)
         c.setStrokeColor(CYAN_LIGHT)
-        c.setLineWidth(lsz * 0.115)
-        c.roundRect(lx + inset, ly + inset, rs, rs, rs * 0.41, fill=0, stroke=1)
+        c.setLineWidth(56.0 * lk)
+        c.circle(lcx, lcy, 128.0 * lk, fill=0, stroke=1)
+        # Cutout mask behind baton (flip Y from SVG 512 viewBox to PDF bottom-left origin)
+        bx1, by1 = lx + 122.0 * lk, ly + (512.0 - 408.0) * lk
+        bx2, by2 = lx + 404.0 * lk, ly + (512.0 - 92.0) * lk
+        c.setLineCap(1)
+        c.setStrokeColor(DARK)
+        c.setLineWidth(72.0 * lk)
+        c.line(bx1, by1, bx2, by2)
+        # Off-white baton + knob
+        c.setStrokeColor(colors.HexColor("#F0F2F5"))
+        c.setLineWidth(30.0 * lk)
+        c.line(bx1, by1, bx2, by2)
+        c.setFillColor(colors.HexColor("#F0F2F5"))
+        c.circle(bx1, by1, 30.0 * lk, fill=1, stroke=0)
+        c.setLineCap(0)
 
         c.setFillColor(INK)
         c.setFont(F_BOLD, 14)

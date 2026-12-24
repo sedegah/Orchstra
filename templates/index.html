@@ -11,7 +11,7 @@
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" sizes="180x180" href="/pwa/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/pwa/icon-192.png" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%231E2128'/%3E%3Cstop offset='100%25' stop-color='%230E0F12'/%3E%3C/linearGradient%3E%3ClinearGradient id='o' x1='10' y1='10' x2='54' y2='54' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23F4F6F8'/%3E%3Cstop offset='52%25' stop-color='%23A8DBE9'/%3E%3Cstop offset='100%25' stop-color='%234D9EB5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='17' y='17' width='30' height='30' rx='13' fill='none' stroke='url(%23o)' stroke-width='7.5'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Ccircle cx='256' cy='256' r='256' fill='%2315171b'/%3E%3Cmask id='k' maskUnits='userSpaceOnUse' x='0' y='0' width='512' height='512'%3E%3Crect width='512' height='512' fill='%23fff'/%3E%3Cpath d='M122 408L404 92' stroke='%23000' stroke-width='72' stroke-linecap='round'/%3E%3C/mask%3E%3Ccircle mask='url(%23k)' cx='256' cy='256' r='128' fill='none' stroke='%237cc4d8' stroke-width='56'/%3E%3Cpath d='M122 408L404 92' stroke='%23f0f2f5' stroke-width='30' stroke-linecap='round'/%3E%3Ccircle cx='122' cy='408' r='30' fill='%23f0f2f5'/%3E%3C/svg%3E" />
   <title>Orchestra</title>
   <meta name="description" content="Orchestra generates your personal examination timetable from the STS timetable portal or the preloaded timetable." />
   <meta name="robots" content="index, follow" />
@@ -388,23 +388,17 @@
       place-items: center;
       width: 42px;
       height: 42px;
-      border-radius: 12px;
+      border-radius: 50%;
       overflow: hidden;
       flex: 0 0 auto;
-      box-shadow: 0 6px 18px -6px rgba(124, 196, 216, 0.42);
+      box-shadow: 0 6px 16px -6px rgba(21, 23, 27, 0.36);
       transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease);
     }
     .brand-mark svg { width: 100%; height: 100%; display: block; }
-    .brand-mark .logo-spark {
-      transform-box: fill-box;
-      transform-origin: center;
-      transition: transform 0.45s var(--ease);
-    }
     .brand:hover .brand-mark {
       transform: translateY(-1px) scale(1.04);
-      box-shadow: 0 10px 24px -6px rgba(124, 196, 216, 0.32);
+      box-shadow: 0 10px 22px -6px rgba(43, 122, 142, 0.42);
     }
-    .brand:hover .brand-mark .logo-spark { transform: rotate(90deg) scale(1.12); }
     .brand-name {
       display: block;
       font-size: 1.28rem;
@@ -1908,7 +1902,7 @@
         padding: 0 calc(16px + env(safe-area-inset-right)) calc(98px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
       }
       .brand { gap: 9px; }
-      .brand-mark { width: 36px; height: 36px; font-size: 1.15rem; box-shadow: 2px 2px 0 var(--gold); }
+      .brand-mark { width: 36px; height: 36px; font-size: 1.15rem; box-shadow: 0 4px 12px -4px rgba(14, 26, 51, 0.35); }
       .brand-name { font-size: 1.12rem; }
       .brand-sub { font-size: 0.52rem; letter-spacing: 0.1em; }
       .top-actions { gap: 7px; }
@@ -2319,7 +2313,7 @@
     }
     html[data-theme="dark"] .cookie-accept { color: #0D1216; }
     html[data-theme="dark"] .brand-mark {
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 6px 18px -8px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 0 0 1px rgba(124, 196, 216, 0.26), 0 8px 20px -8px rgba(0, 0, 0, 0.78);
     }
     html[data-theme="dark"] .hero-accent::after {
       background: rgba(124, 196, 216, 0.22);
@@ -2531,26 +2525,15 @@
   <div class="topbar">
     <a class="brand" href="/" aria-label="Orchestra home">
       <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="logo-bg" x1="0" y1="0" x2="0" y2="64" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#1E2128"/>
-              <stop offset="100%" stop-color="#0E0F12"/>
-            </linearGradient>
-            <linearGradient id="logo-o" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#F4F6F8"/>
-              <stop offset="48%" stop-color="#A8DBE9"/>
-              <stop offset="100%" stop-color="#56A7BD"/>
-            </linearGradient>
-            <radialGradient id="logo-bloom" cx="62%" cy="62%" r="60%">
-              <stop offset="0%" stop-color="#56A7BD" stop-opacity="0.32"/>
-              <stop offset="100%" stop-color="#56A7BD" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <rect width="64" height="64" rx="16" fill="url(#logo-bg)"/>
-          <rect width="64" height="64" rx="16" fill="url(#logo-bloom)"/>
-          <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1"/>
-          <rect x="17" y="17" width="30" height="30" rx="12.5" stroke="url(#logo-o)" stroke-width="7.2"/>
+        <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="256" cy="256" r="256" fill="#15171B"/>
+          <mask id="logo-baton-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+            <rect width="512" height="512" fill="#ffffff"/>
+            <path d="M122 408L404 92" stroke="#000000" stroke-width="72" stroke-linecap="round"/>
+          </mask>
+          <circle mask="url(#logo-baton-mask)" cx="256" cy="256" r="128" fill="none" stroke="#7CC4D8" stroke-width="56"/>
+          <path d="M122 408L404 92" stroke="#F0F2F5" stroke-width="30" stroke-linecap="round"/>
+          <circle cx="122" cy="408" r="30" fill="#F0F2F5"/>
         </svg>
       </span>
       <span>

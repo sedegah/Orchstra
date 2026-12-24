@@ -112,11 +112,23 @@ CLIENT_JS = r"""
       for (var gx = 0; gx <= pw; gx += 32) doc.line(gx, 0, gx, ph);
       for (var gy = 0; gy <= ph; gy += 32) doc.line(0, gy, pw, gy);
 
+      var lx = m, ly = 26, lsz = 26, lk = lsz / 512;
       doc.setFillColor(21, 23, 27);
-      doc.roundedRect(m, 26, 26, 26, 6.5, 6.5, "F");
-      doc.setDrawColor(140, 208, 226);
-      doc.setLineWidth(3);
-      doc.roundedRect(m + 7, 33, 12, 12, 4.9, 4.9, "S");
+      doc.circle(lx + lsz / 2, ly + lsz / 2, 256 * lk, "F");
+      doc.setDrawColor(124, 196, 216);
+      doc.setLineWidth(56 * lk);
+      doc.circle(lx + lsz / 2, ly + lsz / 2, 128 * lk, "S");
+      var bx1 = lx + 122 * lk, by1 = ly + 408 * lk, bx2 = lx + 404 * lk, by2 = ly + 92 * lk;
+      doc.setLineCap("round");
+      doc.setDrawColor(21, 23, 27);
+      doc.setLineWidth(72 * lk);
+      doc.line(bx1, by1, bx2, by2);
+      doc.setDrawColor(240, 242, 245);
+      doc.setLineWidth(30 * lk);
+      doc.line(bx1, by1, bx2, by2);
+      doc.setFillColor(240, 242, 245);
+      doc.circle(bx1, by1, 30 * lk, "F");
+      doc.setLineCap("butt");
 
       doc.setFont(F, "bold");
       doc.setFontSize(13.5);
