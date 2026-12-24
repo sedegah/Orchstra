@@ -282,3 +282,31 @@ class PwaTests(SimpleTestCase):
         self.assertEqual(response.status_code, 404)
         traversal = self.client.get("/pwa/../settings.py")
         self.assertEqual(traversal.status_code, 404)
+
+
+class PublishedTimetableTests(TestCase):
+    def test_published_endpoint_serves_bundled_snapshot(self):
+        response = self.client.get(reverse("published"))
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertTrue(data["available"])
+        self.assertGreater(len(data["course_codes"]), 1000)
+        self.assertIn("DCIT401", data["course_codes"])
+
+    def test_lookup_returns_matching_courses(self):
+        response = self.client.post(
+            reverse("lookup"),
+            data=json.dumps({"course_codes": ["dcit 401", "DCIT423", "NOPE999"]}),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200)
+        entries = response.json()["entries"]
+        codes = {e["course_code"] for e in entries}
+        self.assertEqual(codes, {"DCIT401", "DCIT423"})
+
+    @override_settings(ADMIN_UPLOAD_TOKEN="top-secret-test-token")
+    def test_publish_requires_valid_admin_token(self):
+        bad = self.client.post(reverse("publish"))
+        self.assertEqual(bad.status_code, 403)
+        wrong = self.client.post(reverse("publish"), HTTP_X_ADMIN_TOKEN="wrong")
+        self.assertEqual(wrong.status_code, 403)

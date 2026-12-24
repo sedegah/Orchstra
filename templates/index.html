@@ -2351,10 +2351,10 @@
       <div>
         <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Exam season, composed</p>
         <h1>Your exams,<br><span class="hero-accent">in order.</span></h1>
-        <p class="lede">Turn the official STS timetable or PDF into one bold, chronological exam pass — complete with index-matched venues, clash alerts, live countdowns, and calendar export.</p>
+        <p class="lede">Pick your registered courses from the loaded official exam timetable — get a clean, chronological schedule with clash alerts, live countdowns, PDF export, and calendar sync.</p>
         <div class="hero-ctas">
           <a class="btn-hero-primary" href="#search" id="hero-start-btn">Build my timetable <span aria-hidden="true">↓</span></a>
-          <button type="button" class="btn-hero-ghost" id="hero-pdf-btn">Upload PDF instead</button>
+          <button type="button" class="btn-hero-ghost" id="hero-pdf-btn">STS venue lookup</button>
         </div>
         <div class="hero-metrics">
           <div class="hm"><strong>Index-matched</strong><span>Exact venue ranges</span></div>
@@ -2405,18 +2405,18 @@
 
         <div class="tabs" id="mode-tabs" data-mode="portal" role="tablist" aria-label="Timetable source">
           <span class="tab-indicator" aria-hidden="true"></span>
-          <button type="button" class="tab-btn active" id="tab-portal" role="tab" aria-selected="true" aria-controls="sec-index" onclick="setMode('portal')">
-            <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>
-            STS Timetable
+          <button type="button" class="tab-btn active" id="tab-published" role="tab" aria-selected="true" aria-controls="sec-pdf" onclick="setMode('published')">
+            <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            Timetable
           </button>
-          <button type="button" class="tab-btn" id="tab-pdf" role="tab" aria-selected="false" aria-controls="sec-pdf" onclick="setMode('pdf')">
-            <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.2 13h5.6M9.2 17h4"/></svg>
-            Upload PDF
+          <button type="button" class="tab-btn" id="tab-portal" role="tab" aria-selected="false" aria-controls="sec-index" onclick="setMode('portal')">
+            <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>
+            STS Venues
           </button>
         </div>
 
         <form id="form" autocomplete="off" novalidate>
-          <div class="field" id="sec-index">
+          <div class="field" id="sec-index" style="display:none">
             <label class="field-label" for="idx">Student index number</label>
             <div class="input-shell">
               <span class="input-prefix" aria-hidden="true">ID</span>
@@ -2425,25 +2425,15 @@
             <p class="field-hint" id="idx-hint">Used solely to match your exact exam venue from the published STS range.</p>
           </div>
 
-          <div class="field" id="sec-pdf" style="display:none">
-            <label class="field-label" for="pdf-input">Official timetable PDF</label>
-            <div class="dropzone" id="dropzone">
-              <input type="file" id="pdf-input" accept="application/pdf,.pdf" aria-label="Upload a timetable PDF" />
-              <span class="drop-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
-              </span>
-              <span class="drop-title">Drop the official timetable PDF here</span>
-              <span class="drop-sub">or click to browse your files (max 20 MB)</span>
-              <span class="drop-file" id="pdf-name"></span>
-            </div>
-            <p class="field-hint">No index number needed — Orchestra extracts your courses straight from the PDF.</p>
-            <div class="pdf-suggest" id="pdf-suggest" aria-live="polite">
+          <div class="field" id="sec-pdf">
+            <div class="pdf-suggest is-visible" id="pdf-suggest" style="margin-top:0" aria-live="polite">
               <div class="pdf-suggest-head">
-                <span id="pdf-suggest-label">Scanning PDF for courses…</span>
-                <input type="search" class="pdf-suggest-filter" id="pdf-suggest-filter" placeholder="Filter codes…" aria-label="Filter detected course codes" />
+                <span id="pdf-suggest-label">Loading current timetable…</span>
+                <input type="search" class="pdf-suggest-filter" id="pdf-suggest-filter" placeholder="Filter codes…" aria-label="Filter available course codes" />
               </div>
               <div class="pdf-suggest-chips" id="pdf-suggest-chips"></div>
             </div>
+            <p class="field-hint" id="published-meta">No file upload needed — search or click your courses from the latest published timetable.</p>
           </div>
 
           <div class="field">
@@ -2459,7 +2449,7 @@
 
           <button type="submit" class="btn-primary" id="gbtn">
             <span class="spinner" id="spin" aria-hidden="true"></span>
-            <span id="btxt">Generate my timetable</span>
+            <span id="btxt">Build my timetable</span>
             <span class="btn-arrow" aria-hidden="true">→</span>
           </button>
           <div class="err" id="err" role="alert"></div>
@@ -2478,11 +2468,11 @@
           <ol class="steps">
             <li>
               <span class="step-no">01</span>
-              <div><strong>Pick your source</strong><p>Connect to the STS generator with your index number, or drop in the official PDF.</p></div>
+              <div><strong>Pick your courses</strong><p>Search or click directly from the preloaded official timetable — no PDF hunting needed.</p></div>
             </li>
             <li>
               <span class="step-no">02</span>
-              <div><strong>Add your courses</strong><p>Type codes, paste a list, or click auto-detected chips pulled from your uploaded PDF.</p></div>
+              <div><strong>Check your venues</strong><p>Switch to STS Venues anytime with your index number to match exact hall ranges.</p></div>
             </li>
             <li>
               <span class="step-no">03</span>
@@ -2515,7 +2505,7 @@
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M8 14h4M8 18h8"/></svg>
       </div>
       <h3>No timetable yet</h3>
-      <p>Build a schedule from STS or upload your timetable PDF to view your papers here.</p>
+      <p>Pick your courses from the loaded timetable to view your personal exam schedule here.</p>
       <button type="button" class="btn-hero-primary" id="mobile-empty-cta">Go to Build →</button>
     </section>
 
@@ -2647,21 +2637,19 @@
 </aside>
 
 <script>
-  var currentMode = "portal";
+  var currentMode = "published";
   var courses = [];
   var lastPay = null;
   var lastEntries = [];
   var STORAGE_KEY = "orchestra_last_search_v1";
   var THEME_KEY = "orchestra_theme_v4";
   var detectedPdfCourses = [];
+  var publishedTitle = "Official Examination Timetable";
   var countdownTimer = null;
   var activeNextExamDate = null;
 
   var ci = document.getElementById("ci");
   var cbox = document.getElementById("cbox");
-  var pdfInput = document.getElementById("pdf-input");
-  var pdfName = document.getElementById("pdf-name");
-  var dropzone = document.getElementById("dropzone");
   var results = document.getElementById("results");
 
   function esc(value) {
@@ -2737,7 +2725,7 @@
         courses = saved.course_codes.map(norm).filter(Boolean);
         renderCourses();
       }
-      if (saved.mode === "pdf" || saved.mode === "portal") {
+      if (saved.mode === "portal" || saved.mode === "published") {
         setMode(saved.mode, true);
       }
       updateClearSavedBtn();
@@ -2745,27 +2733,26 @@
   }
 
   function setMode(mode, skipSave) {
+    if (mode === "pdf") mode = "published";
     currentMode = mode;
     var isPortal = mode === "portal";
     var tabs = document.getElementById("mode-tabs");
+    var pubTab = document.getElementById("tab-published");
     var portalTab = document.getElementById("tab-portal");
-    var pdfTab = document.getElementById("tab-pdf");
     var indexSec = document.getElementById("sec-index");
-    var pdfSec = document.getElementById("sec-pdf");
-    if (tabs) tabs.setAttribute("data-mode", mode);
-    portalTab.className = "tab-btn" + (isPortal ? " active" : "");
-    pdfTab.className = "tab-btn" + (isPortal ? "" : " active");
-    portalTab.setAttribute("aria-selected", String(isPortal));
-    pdfTab.setAttribute("aria-selected", String(!isPortal));
-    var showSec = isPortal ? indexSec : pdfSec;
-    var hideSec = isPortal ? pdfSec : indexSec;
+    var pubSec = document.getElementById("sec-pdf");
+    if (tabs) tabs.setAttribute("data-mode", isPortal ? "pdf" : "portal");
+    if (pubTab) { pubTab.className = "tab-btn" + (isPortal ? "" : " active"); pubTab.setAttribute("aria-selected", String(!isPortal)); }
+    if (portalTab) { portalTab.className = "tab-btn" + (isPortal ? " active" : ""); portalTab.setAttribute("aria-selected", String(isPortal)); }
+    var showSec = isPortal ? indexSec : pubSec;
+    var hideSec = isPortal ? pubSec : indexSec;
     hideSec.style.display = "none";
     hideSec.classList.remove("panel-anim");
     showSec.style.display = "block";
     showSec.classList.remove("panel-anim");
     void showSec.offsetWidth;
     showSec.classList.add("panel-anim");
-    document.getElementById("btxt").textContent = isPortal ? "Generate my timetable" : "Extract from PDF";
+    document.getElementById("btxt").textContent = isPortal ? "Match STS venues" : "Build my timetable";
     document.getElementById("gbtn").classList.remove("loading");
     document.getElementById("gbtn").disabled = false;
     hideErr();
@@ -2851,70 +2838,7 @@
   });
   cbox.addEventListener("click", function () { ci.focus(); });
 
-  /* ── PDF Upload & Auto-Suggest ──────────────────────────────────────── */
-  async function isRealPdfFile(file) {
-    if (!file) return false;
-    var name = String(file.name || "").toLowerCase().trim();
-    if (!name.endsWith(".pdf")) return false;
-    var type = String(file.type || "").toLowerCase();
-    if (type && type !== "application/pdf" && type !== "application/octet-stream") return false;
-    try {
-      var head = new Uint8Array(await file.slice(0, 5).arrayBuffer());
-      return head.length === 5 &&
-        head[0] === 0x25 && head[1] === 0x50 && head[2] === 0x44 && head[3] === 0x46 && head[4] === 0x2D;
-    } catch (err) {
-      return false;
-    }
-  }
-
-  function clearSelectedPdf() {
-    pdfInput.value = "";
-    pdfName.textContent = "";
-    pdfName.style.display = "none";
-    detectedPdfCourses = [];
-    document.getElementById("pdf-suggest").classList.remove("is-visible");
-  }
-
-  pdfInput.addEventListener("change", async function () {
-    if (!pdfInput.files || pdfInput.files.length === 0) {
-      clearSelectedPdf();
-      return;
-    }
-    var file = pdfInput.files[0];
-    if (!(await isRealPdfFile(file))) {
-      clearSelectedPdf();
-      return;
-    }
-    pdfName.textContent = "Selected: " + file.name;
-    pdfName.style.display = "inline-block";
-    scanPdfForCourses(file);
-  });
-  ["dragenter", "dragover"].forEach(function (name) {
-    dropzone.addEventListener(name, function (event) { event.preventDefault(); dropzone.classList.add("is-dragover"); });
-  });
-  dropzone.addEventListener("dragleave", function (event) {
-    event.preventDefault();
-    dropzone.classList.remove("is-dragover");
-  });
-  dropzone.addEventListener("drop", async function (event) {
-    event.preventDefault();
-    dropzone.classList.remove("is-dragover");
-    var dropped = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
-    if (!dropped) return;
-    if (!(await isRealPdfFile(dropped))) {
-      clearSelectedPdf();
-      return;
-    }
-    try {
-      var dt = new DataTransfer();
-      dt.items.add(dropped);
-      pdfInput.files = dt.files;
-    } catch (err) {}
-    pdfName.textContent = "Selected: " + dropped.name;
-    pdfName.style.display = "inline-block";
-    scanPdfForCourses(dropped);
-  });
-
+  /* ── Published Timetable Course Picker (no student upload needed) ───── */
   function syncSuggestChipStates() {
     document.querySelectorAll(".suggest-chip").forEach(function (btn) {
       btn.classList.toggle("is-added", courses.indexOf(btn.dataset.code) !== -1);
@@ -2930,7 +2854,7 @@
       wrap.innerHTML = '<span style="font-size:.74rem;color:var(--muted)">No matching course codes found.</span>';
       return;
     }
-    list.slice(0, 80).forEach(function (code) {
+    list.slice(0, 96).forEach(function (code) {
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "suggest-chip" + (courses.indexOf(code) !== -1 ? " is-added" : "");
@@ -2950,38 +2874,26 @@
     });
   }
 
-  async function scanPdfForCourses(file) {
-    var box = document.getElementById("pdf-suggest");
+  async function loadPublishedTimetableMeta() {
     var label = document.getElementById("pdf-suggest-label");
-    var wrap = document.getElementById("pdf-suggest-chips");
-    var filter = document.getElementById("pdf-suggest-filter");
-    box.classList.add("is-visible");
-    label.textContent = "Scanning PDF for courses…";
-    filter.style.display = "none";
-    wrap.innerHTML = "";
-    detectedPdfCourses = [];
+    var meta = document.getElementById("published-meta");
     try {
-      var fd = new FormData();
-      fd.append("pdf_file", file);
-      var res = await fetch("/api/timetable/scan-pdf/", { method: "POST", body: fd });
+      var res = await fetch("/api/timetable/published/");
       var payload = await readJson(res);
-      if (!res.ok) {
-        label.textContent = payload.error || "Could not scan PDF automatically.";
+      if (!res.ok || !payload.available) {
+        label.textContent = "No timetable published yet";
         return;
       }
-      detectedPdfCourses = payload.courses || [];
-      if (!detectedPdfCourses.length) {
-        label.textContent = "No course codes detected — type them below";
-        return;
-      }
-      label.textContent = detectedPdfCourses.length + " detected — click to add";
-      filter.style.display = "block";
-      filter.value = "";
+      publishedTitle = payload.title || "Official Examination Timetable";
+      detectedPdfCourses = payload.course_codes || [];
+      label.textContent = detectedPdfCourses.length + " courses ready · click to add";
+      if (meta) meta.textContent = publishedTitle + " · updated " + (payload.updated_at || "recently") + ".";
       renderSuggestChips();
     } catch (err) {
-      label.textContent = "Auto-scan unavailable — type codes below";
+      label.textContent = "Type your course codes below";
     }
   }
+  loadPublishedTimetableMeta();
 
   document.getElementById("pdf-suggest-filter").addEventListener("input", renderSuggestChips);
   document.getElementById("idx").addEventListener("input", saveState);
@@ -3008,8 +2920,8 @@
     button.disabled = on;
     button.classList.toggle("loading", on);
     document.getElementById("btxt").textContent = on
-      ? (currentMode === "portal" ? "Searching STS timetable…" : "Reading the PDF…")
-      : (currentMode === "portal" ? "Generate my timetable" : "Extract from PDF");
+      ? (currentMode === "portal" ? "Matching STS venues…" : "Building schedule…")
+      : (currentMode === "portal" ? "Match STS venues" : "Build my timetable");
   }
 
   async function readJson(response) {
@@ -3060,26 +2972,23 @@
       return;
     }
 
-    if (!pdfInput.files || pdfInput.files.length === 0 || !(await isRealPdfFile(pdfInput.files[0]))) {
-      clearSelectedPdf();
-      return;
-    }
     setLoad(true);
     results.style.display = "none";
     document.body.classList.remove("has-results");
     setSkeleton(true);
-    var formData = new FormData();
-    formData.append("pdf_file", pdfInput.files[0]);
-    formData.append("course_codes", JSON.stringify(courses));
     try {
-      var pdfResponse = await fetch("/api/timetable/upload-pdf/", { method: "POST", body: formData });
-      var pdfData = await readJson(pdfResponse);
-      if (!pdfResponse.ok) { showErr(pdfData.error || "PDF error (" + pdfResponse.status + ")."); return; }
-      lastPay = { index_number: "PDF Timetable", entries: pdfData.entries };
-      lastEntries = pdfData.entries || [];
-      show("PDF Timetable", pdfData);
+      var pubRes = await fetch("/api/timetable/lookup/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ course_codes: courses })
+      });
+      var pubData = await readJson(pubRes);
+      if (!pubRes.ok) { showErr(pubData.error || "Lookup error (" + pubRes.status + ")."); return; }
+      lastPay = { index_number: pubData.title || publishedTitle, entries: pubData.entries };
+      lastEntries = pubData.entries || [];
+      show(pubData.source || publishedTitle, pubData);
     } catch (err) {
-      showErr("Upload error: " + err.message);
+      showErr("Lookup error: " + err.message);
     } finally {
       setSkeleton(false);
       setLoad(false);
@@ -3528,7 +3437,7 @@
     if (isMobileView()) { event.preventDefault(); setMobileView("build"); }
   });
   document.getElementById("hero-pdf-btn").addEventListener("click", function () {
-    setMode("pdf");
+    setMode("portal");
     if (isMobileView()) setMobileView("build");
     else document.getElementById("search").scrollIntoView({ behavior: "smooth", block: "start" });
   });

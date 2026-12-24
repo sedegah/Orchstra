@@ -72,3 +72,15 @@ class PersonalTimetableEntry(models.Model):
 
     def __str__(self):
         return f"{self.student.index_number} - {self.timetable_entry.course_code}"
+
+
+class PublishedTimetable(models.Model):
+    """Single active published timetable snapshot uploaded by the admin (no raw PDF stored)."""
+    slug = models.CharField(max_length=32, unique=True, default="current")
+    title = models.CharField(max_length=255, default="Official Examination Timetable")
+    course_codes = models.JSONField(default=list)
+    entries = models.JSONField(default=list)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.title} ({len(self.entries)} exams)"

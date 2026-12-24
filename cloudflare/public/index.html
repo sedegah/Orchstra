@@ -2351,10 +2351,10 @@
       <div>
         <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Exam season, composed</p>
         <h1>Your exams,<br><span class="hero-accent">in order.</span></h1>
-        <p class="lede">Turn the official STS timetable or PDF into one bold, chronological exam pass — complete with index-matched venues, clash alerts, live countdowns, and calendar export.</p>
+        <p class="lede">Pick your registered courses from the loaded official exam timetable — get a clean, chronological schedule with clash alerts, live countdowns, PDF export, and calendar sync.</p>
         <div class="hero-ctas">
           <a class="btn-hero-primary" href="#search" id="hero-start-btn">Build my timetable <span aria-hidden="true">↓</span></a>
-          <button type="button" class="btn-hero-ghost" id="hero-pdf-btn">Upload PDF instead</button>
+          <button type="button" class="btn-hero-ghost" id="hero-pdf-btn">STS venue lookup</button>
         </div>
         <div class="hero-metrics">
           <div class="hm"><strong>Index-matched</strong><span>Exact venue ranges</span></div>
@@ -2403,15 +2403,15 @@
           <p class="card-intro">Choose your source, add your registered course codes, and Orchestra sorts the rest.</p>
         </div>
 
-        <div class="tabs" id="mode-tabs" data-mode="pdf" role="tablist" aria-label="Timetable source">
+        <div class="tabs" id="mode-tabs" data-mode="portal" role="tablist" aria-label="Timetable source">
           <span class="tab-indicator" aria-hidden="true"></span>
+          <button type="button" class="tab-btn active" id="tab-published" role="tab" aria-selected="true" aria-controls="sec-pdf" onclick="setMode('published')">
+            <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            Timetable
+          </button>
           <button type="button" class="tab-btn" id="tab-portal" role="tab" aria-selected="false" aria-controls="sec-index" onclick="setMode('portal')">
             <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>
-            STS Timetable
-          </button>
-          <button type="button" class="tab-btn active" id="tab-pdf" role="tab" aria-selected="true" aria-controls="sec-pdf" onclick="setMode('pdf')">
-            <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.2 13h5.6M9.2 17h4"/></svg>
-            Upload PDF
+            STS Venues
           </button>
         </div>
 
@@ -2426,24 +2426,14 @@
           </div>
 
           <div class="field" id="sec-pdf">
-            <label class="field-label" for="pdf-input">Official timetable PDF</label>
-            <div class="dropzone" id="dropzone">
-              <input type="file" id="pdf-input" accept="application/pdf,.pdf" aria-label="Upload a timetable PDF" />
-              <span class="drop-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
-              </span>
-              <span class="drop-title">Drop the official timetable PDF here</span>
-              <span class="drop-sub">or click to browse your files (max 20 MB)</span>
-              <span class="drop-file" id="pdf-name"></span>
-            </div>
-            <p class="field-hint">No index number needed — Orchestra extracts your courses straight from the PDF.</p>
-            <div class="pdf-suggest" id="pdf-suggest" aria-live="polite">
+            <div class="pdf-suggest is-visible" id="pdf-suggest" style="margin-top:0" aria-live="polite">
               <div class="pdf-suggest-head">
-                <span id="pdf-suggest-label">Scanning PDF for courses…</span>
-                <input type="search" class="pdf-suggest-filter" id="pdf-suggest-filter" placeholder="Filter codes…" aria-label="Filter detected course codes" />
+                <span id="pdf-suggest-label">Loading current timetable…</span>
+                <input type="search" class="pdf-suggest-filter" id="pdf-suggest-filter" placeholder="Filter codes…" aria-label="Filter available course codes" />
               </div>
               <div class="pdf-suggest-chips" id="pdf-suggest-chips"></div>
             </div>
+            <p class="field-hint" id="published-meta">No file upload needed — search or click your courses from the latest published timetable.</p>
           </div>
 
           <div class="field">
@@ -2459,7 +2449,7 @@
 
           <button type="submit" class="btn-primary" id="gbtn">
             <span class="spinner" id="spin" aria-hidden="true"></span>
-            <span id="btxt">Extract from PDF</span>
+            <span id="btxt">Build my timetable</span>
             <span class="btn-arrow" aria-hidden="true">→</span>
           </button>
           <div class="err" id="err" role="alert"></div>
@@ -2478,11 +2468,11 @@
           <ol class="steps">
             <li>
               <span class="step-no">01</span>
-              <div><strong>Pick your source</strong><p>Connect to the STS generator with your index number, or drop in the official PDF.</p></div>
+              <div><strong>Pick your courses</strong><p>Search or click directly from the preloaded official timetable — no PDF hunting needed.</p></div>
             </li>
             <li>
               <span class="step-no">02</span>
-              <div><strong>Add your courses</strong><p>Type codes, paste a list, or click auto-detected chips pulled from your uploaded PDF.</p></div>
+              <div><strong>Check your venues</strong><p>Switch to STS Venues anytime with your index number to match exact hall ranges.</p></div>
             </li>
             <li>
               <span class="step-no">03</span>
@@ -2515,7 +2505,7 @@
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M8 14h4M8 18h8"/></svg>
       </div>
       <h3>No timetable yet</h3>
-      <p>Build a schedule from STS or upload your timetable PDF to view your papers here.</p>
+      <p>Pick your courses from the loaded timetable to view your personal exam schedule here.</p>
       <button type="button" class="btn-hero-primary" id="mobile-empty-cta">Go to Build →</button>
     </section>
 
@@ -2648,159 +2638,19 @@
 
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
 <script>
-  /* ── 100% Client-Side PDF Scanner, Parser & Exporter (Cloudflare Static Edition) ── */
-  var _pdfjsPromise = null;
-  function loadPdfJs() {
-    if (_pdfjsPromise) return _pdfjsPromise;
-    _pdfjsPromise = import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs").then(function (lib) {
-      lib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
-      return lib;
+  var _cfPublishedData = null;
+  var _cfPublishedPromise = null;
+  function getCfPublishedTimetable() {
+    if (_cfPublishedData) return Promise.resolve(_cfPublishedData);
+    if (_cfPublishedPromise) return _cfPublishedPromise;
+    _cfPublishedPromise = fetch("/timetable.json").then(function (r) {
+      if (!r.ok) throw new Error("Timetable data unavailable (" + r.status + ").");
+      return r.json();
+    }).then(function (data) {
+      _cfPublishedData = data;
+      return data;
     });
-    return _pdfjsPromise;
-  }
-
-  var _CF_DATE_RE = /\b((?:MONDAY|TUESDAY|WEDNESDAY|THURSDAY|FRIDAY|SATURDAY|SUNDAY)[,\s]+(?:JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER)\s+\d{1,2}[,\s]+\d{4})\b/i;
-  var _CF_TIME_RE = /\b(\d{1,2}:\d{2}\s*(?:AM|PM))\b/i;
-  var _CF_CODE_RE = /\b([A-Z]{2,6}\d{2,4}(?:\/[A-Z]{2,6}\d{2,4})*)\b/g;
-
-  function cfSmartTitle(s) {
-    return String(s || "").split(/\s+/).filter(Boolean).map(function (w) {
-      return (w === w.toUpperCase() && w.length >= 2) ? w : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
-    }).join(" ");
-  }
-
-  function cfFormatShortDate(raw) {
-    var d = new Date(String(raw || "").replace(/(\d+)(st|nd|rd|th)/i, "$1"));
-    if (isNaN(d.getTime())) return raw || "Date TBA";
-    return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "2-digit", year: "numeric" });
-  }
-
-  function cfFormatCleanTime(raw) {
-    return String(raw || "").replace(/\s+/g, " ").trim().toUpperCase();
-  }
-
-  async function extractLinesFromPdf(file) {
-    var pdfjs = await loadPdfJs();
-    var buf = await file.arrayBuffer();
-    var pdf = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
-    var allLines = [];
-    for (var p = 1; p <= pdf.numPages; p++) {
-      var page = await pdf.getPage(p);
-      var tc = await page.getTextContent();
-      var rows = [];
-      tc.items.forEach(function (item) {
-        if (!item.str || !item.str.trim()) return;
-        var y = Math.round(item.transform[5] / 3) * 3;
-        var x = item.transform[4];
-        var row = rows.find(function (r) { return Math.abs(r.y - y) <= 3; });
-        if (!row) { row = { y: y, items: [] }; rows.push(row); }
-        row.items.push({ x: x, str: item.str });
-      });
-      rows.sort(function (a, b) { return b.y - a.y; });
-      rows.forEach(function (r) {
-        r.items.sort(function (a, b) { return a.x - b.x; });
-        var line = r.items.map(function (i) { return i.str; }).join(" ").replace(/\s+/g, " ").trim();
-        if (line) allLines.push(line);
-      });
-    }
-    return allLines;
-  }
-
-  async function extractPdfCourseCodesClient(file, limit) {
-    limit = limit || 200;
-    var lines = await extractLinesFromPdf(file);
-    var found = new Set();
-    for (var i = 0; i < lines.length; i++) {
-      var matches = lines[i].match(_CF_CODE_RE);
-      if (!matches) continue;
-      for (var j = 0; j < matches.length; j++) {
-        var parts = matches[j].split("/");
-        for (var k = 0; k < parts.length; k++) {
-          var code = parts[k].replace(/\s+/g, "").toUpperCase();
-          if (code.length >= 5 && /\d/.test(code) && /[A-Z]/.test(code)) {
-            found.add(code);
-          }
-        }
-      }
-      if (found.size >= limit * 2) break;
-    }
-    return Array.from(found).sort().slice(0, limit);
-  }
-
-  async function parsePdfTimetableClient(file, targetCourses) {
-    var targets = new Set(targetCourses.map(function (c) { return String(c || "").replace(/\s+/g, "").toUpperCase(); }));
-    var lines = await extractLinesFromPdf(file);
-    var extracted = [];
-    var currentDate = "Date TBA";
-    var currentTime = "Time TBA";
-
-    lines.forEach(function (line) {
-      var dm = line.match(_CF_DATE_RE);
-      if (dm) currentDate = cfFormatShortDate(dm[1].trim());
-
-      var tm = line.match(_CF_TIME_RE);
-      if (tm && line.length < 20) currentTime = cfFormatCleanTime(tm[1]);
-
-      var codes = line.match(_CF_CODE_RE) || [];
-      var matchedCode = null;
-      for (var i = 0; i < codes.length; i++) {
-        var parts = codes[i].split("/");
-        for (var j = 0; j < parts.length; j++) {
-          var c = parts[j].replace(/\s+/g, "").toUpperCase();
-          if (targets.has(c)) { matchedCode = c; break; }
-        }
-        if (matchedCode) break;
-      }
-
-      if (matchedCode) {
-        var lineTime = tm ? cfFormatCleanTime(tm[1]) : null;
-        var examTime = lineTime || currentTime;
-        var examDate = currentDate;
-
-        var mode = "Onsite / Physical";
-        var up = line.toUpperCase();
-        if (up.indexOf("ONLINE/ONSITE USING SAKAI") !== -1 || up.indexOf("ONLINE") !== -1) {
-          mode = "Online / Onsite using Sakai";
-        } else if (up.indexOf("WITH ANSWER BOOKLET") !== -1) {
-          mode = "Onsite (Physical Answer Booklet)";
-        }
-
-        var clean = line
-          .replace(new RegExp(_CF_CODE_RE.source, "g"), "")
-          .replace(new RegExp(_CF_TIME_RE.source, "gi"), "")
-          .replace(/(?:ONSITE|ONLINE|PHYSICAL|WITH ANSWER BOOKLET|USING SAKAI|MANUAL).*/i, "")
-          .replace(/\s+\d+(\s+\d+)*\s*$/, "")
-          .replace(/^[\s\-|,]+|[\s\-|,]+$/g, "");
-
-        extracted.push({
-          course_code: matchedCode,
-          course_title: clean ? cfSmartTitle(clean) : "Course Schedule",
-          exam_date: examDate,
-          exam_time: examTime,
-          campus: "",
-          venue: mode,
-          allocations: [],
-          detail_url: ""
-        });
-      }
-    });
-
-    var seen = new Set();
-    var unique = [];
-    extracted.forEach(function (e) {
-      var key = e.course_code + "|" + e.exam_date + "|" + e.exam_time;
-      if (!seen.has(key)) { seen.add(key); unique.push(e); }
-    });
-
-    unique.sort(function (a, b) {
-      var da = a.exam_date === "Date TBA" ? NaN : Date.parse(a.exam_date + " " + (a.exam_time || "12:00 AM"));
-      var db = b.exam_date === "Date TBA" ? NaN : Date.parse(b.exam_date + " " + (b.exam_time || "12:00 AM"));
-      if (isNaN(da) && isNaN(db)) return 0;
-      if (isNaN(da)) return 1;
-      if (isNaN(db)) return -1;
-      return da - db;
-    });
-    return unique;
+    return _cfPublishedPromise;
   }
 
   function buildClientPdf(title, entries) {
@@ -2824,10 +2674,8 @@
     ];
 
     function drawLogo(x, y, sz) {
-      doc.setFillColor(30, 33, 40);
-      doc.setDrawColor(62, 68, 82);
-      doc.setLineWidth(0.8);
-      doc.roundedRect(x, y, sz, sz, sz * 0.25, sz * 0.25, "FD");
+      doc.setFillColor(21, 23, 27);
+      doc.roundedRect(x, y, sz, sz, sz * 0.25, sz * 0.25, "F");
       var inset = sz * 0.27;
       var rs = sz - 2 * inset;
       doc.setDrawColor(152, 212, 228);
@@ -2836,66 +2684,66 @@
     }
 
     function drawChrome(pageNum) {
-      // Matte tungsten graphite canvas
-      doc.setFillColor(18, 19, 22);
+      // Crisp light mode white page (print-friendly)
+      doc.setFillColor(255, 255, 255);
       doc.rect(0, 0, pw, ph, "F");
 
-      // Header band + polar cyan hairline
-      doc.setFillColor(21, 23, 27);
+      // Subtle cool paper header band + polar slate-cyan hairline
+      doc.setFillColor(241, 242, 244);
       doc.rect(0, 0, pw, 80, "F");
-      doc.setFillColor(124, 196, 216);
+      doc.setFillColor(43, 122, 142);
       doc.rect(0, 80, pw, 2.5, "F");
 
       drawLogo(m, 24, 32);
       doc.setFont("helvetica", "bold");
       doc.setFontSize(19);
-      doc.setTextColor(240, 242, 245);
+      doc.setTextColor(20, 22, 26);
       doc.text("ORCHESTRA", m + 42, 41);
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8.5);
-      doc.setTextColor(152, 212, 228);
+      doc.setTextColor(31, 96, 112);
       doc.text("Personal Examination Timetable", m + 42, 55);
 
       doc.setFontSize(8);
-      doc.setTextColor(132, 140, 153);
+      doc.setTextColor(94, 101, 114);
       doc.text("Generated: " + nowStr, pw - m, 40, { align: "right" });
 
       var y = 102;
       if (pageNum === 1) {
-        doc.setFillColor(25, 27, 32);
-        doc.setDrawColor(41, 45, 54);
+        doc.setFillColor(255, 255, 255);
+        doc.setDrawColor(210, 213, 220);
         doc.setLineWidth(0.8);
         doc.roundedRect(m, y, cw, 38, 8, 8, "FD");
         doc.setFont("helvetica", "bold");
         doc.setFontSize(6.5);
-        doc.setTextColor(152, 212, 228);
+        doc.setTextColor(31, 96, 112);
         doc.text("STUDENT / SOURCE", m + 14, y + 14);
         doc.text("TOTAL EXAMS", m + 360, y + 14);
         doc.setFontSize(9.5);
-        doc.setTextColor(240, 242, 245);
-        doc.text(String(title || "PDF Timetable").slice(0, 42), m + 14, y + 28);
+        doc.setTextColor(20, 22, 26);
+        doc.text(String(title || "Timetable").slice(0, 42), m + 14, y + 28);
         doc.text(String(entries.length), m + 360, y + 28);
         y += 54;
       }
 
       // Table header bar
-      doc.setFillColor(21, 23, 27);
+      doc.setFillColor(241, 242, 244);
       doc.rect(m, y, cw, 22, "F");
-      doc.setFillColor(124, 196, 216);
+      doc.setFillColor(43, 122, 142);
       doc.rect(m, y + 22, cw, 1.5, "F");
       doc.setFont("helvetica", "bold");
       doc.setFontSize(6.8);
-      doc.setTextColor(152, 212, 228);
+      doc.setTextColor(31, 96, 112);
       cols.forEach(function (c) { doc.text(c.label, c.x, y + 14); });
 
       // Footer
-      doc.setFillColor(21, 23, 27);
+      doc.setFillColor(241, 242, 244);
       doc.rect(0, ph - 30, pw, 30, "F");
-      doc.setFillColor(41, 45, 54);
+      doc.setFillColor(210, 213, 220);
       doc.rect(0, ph - 31, pw, 1, "F");
       doc.setFont("helvetica", "normal");
       doc.setFontSize(7.2);
-      doc.setTextColor(132, 140, 153);
+      doc.setTextColor(94, 101, 114);
       doc.text("Orchestra  |  Always confirm final dates, times, and venues on official notice boards.", m, ph - 12);
 
       return y + 23.5;
@@ -2905,10 +2753,10 @@
     var y = drawChrome(pageNum);
 
     if (!entries.length) {
-      doc.setFillColor(25, 27, 32);
+      doc.setFillColor(246, 247, 249);
       doc.rect(m, y, cw, 36, "F");
       doc.setFontSize(9);
-      doc.setTextColor(132, 140, 153);
+      doc.setTextColor(94, 101, 114);
       doc.text("No matching examinations were found.", m + 16, y + 22);
       return doc;
     }
@@ -2924,25 +2772,25 @@
         y = drawChrome(pageNum);
       }
 
-      if (i % 2 === 0) doc.setFillColor(25, 27, 32);
-      else doc.setFillColor(30, 33, 40);
+      if (i % 2 === 0) doc.setFillColor(255, 255, 255);
+      else doc.setFillColor(246, 247, 249);
       doc.rect(m, y, cw, rowH, "F");
-      doc.setFillColor(41, 45, 54);
+      doc.setFillColor(210, 213, 220);
       doc.rect(m, y + rowH - 0.5, cw, 0.5, "F");
 
       doc.setFontSize(7.6);
       doc.setFont("helvetica", "normal");
-      doc.setTextColor(240, 242, 245);
+      doc.setTextColor(20, 22, 26);
       doc.text(String(e.exam_date || "-").slice(0, 18), cols[0].x, y + 16);
       doc.setFont("helvetica", "bold");
-      doc.setTextColor(152, 212, 228);
+      doc.setTextColor(31, 96, 112);
       doc.text(String(e.exam_time || "-").slice(0, 10), cols[1].x, y + 16);
-      doc.setTextColor(240, 242, 245);
+      doc.setTextColor(20, 22, 26);
       doc.text(String(e.course_code || "").slice(0, 11), cols[2].x, y + 16);
       doc.setFont("helvetica", "normal");
-      doc.setTextColor(207, 213, 222);
+      doc.setTextColor(43, 48, 56);
       doc.text(titleLines, cols[3].x, y + 16);
-      doc.setTextColor(132, 140, 153);
+      doc.setTextColor(94, 101, 114);
       doc.text(venueLines, cols[4].x, y + 16);
       y += rowH;
     });
@@ -2952,21 +2800,19 @@
 </script>
 
 <script>
-  var currentMode = "pdf";
+  var currentMode = "published";
   var courses = [];
   var lastPay = null;
   var lastEntries = [];
   var STORAGE_KEY = "orchestra_last_search_v1";
   var THEME_KEY = "orchestra_theme_v4";
   var detectedPdfCourses = [];
+  var publishedTitle = "Official Examination Timetable";
   var countdownTimer = null;
   var activeNextExamDate = null;
 
   var ci = document.getElementById("ci");
   var cbox = document.getElementById("cbox");
-  var pdfInput = document.getElementById("pdf-input");
-  var pdfName = document.getElementById("pdf-name");
-  var dropzone = document.getElementById("dropzone");
   var results = document.getElementById("results");
 
   function esc(value) {
@@ -3042,35 +2888,34 @@
         courses = saved.course_codes.map(norm).filter(Boolean);
         renderCourses();
       }
-      if (saved.mode === "pdf" || saved.mode === "portal") {
-        setMode(saved.mode === "portal" ? "pdf" : saved.mode, true);
+      if (saved.mode === "portal" || saved.mode === "published") {
+        setMode(saved.mode, true);
       }
       updateClearSavedBtn();
     } catch (err) {}
   }
 
   function setMode(mode, skipSave) {
+    if (mode === "pdf") mode = "published";
     currentMode = mode;
     var isPortal = mode === "portal";
     var tabs = document.getElementById("mode-tabs");
+    var pubTab = document.getElementById("tab-published");
     var portalTab = document.getElementById("tab-portal");
-    var pdfTab = document.getElementById("tab-pdf");
     var indexSec = document.getElementById("sec-index");
-    var pdfSec = document.getElementById("sec-pdf");
-    if (tabs) tabs.setAttribute("data-mode", mode);
-    portalTab.className = "tab-btn" + (isPortal ? " active" : "");
-    pdfTab.className = "tab-btn" + (isPortal ? "" : " active");
-    portalTab.setAttribute("aria-selected", String(isPortal));
-    pdfTab.setAttribute("aria-selected", String(!isPortal));
-    var showSec = isPortal ? indexSec : pdfSec;
-    var hideSec = isPortal ? pdfSec : indexSec;
+    var pubSec = document.getElementById("sec-pdf");
+    if (tabs) tabs.setAttribute("data-mode", isPortal ? "pdf" : "portal");
+    if (pubTab) { pubTab.className = "tab-btn" + (isPortal ? "" : " active"); pubTab.setAttribute("aria-selected", String(!isPortal)); }
+    if (portalTab) { portalTab.className = "tab-btn" + (isPortal ? " active" : ""); portalTab.setAttribute("aria-selected", String(isPortal)); }
+    var showSec = isPortal ? indexSec : pubSec;
+    var hideSec = isPortal ? pubSec : indexSec;
     hideSec.style.display = "none";
     hideSec.classList.remove("panel-anim");
     showSec.style.display = "block";
     showSec.classList.remove("panel-anim");
     void showSec.offsetWidth;
     showSec.classList.add("panel-anim");
-    document.getElementById("btxt").textContent = isPortal ? "Generate my timetable" : "Extract from PDF";
+    document.getElementById("btxt").textContent = isPortal ? "Match STS venues" : "Build my timetable";
     document.getElementById("gbtn").classList.remove("loading");
     document.getElementById("gbtn").disabled = false;
     hideErr();
@@ -3156,70 +3001,7 @@
   });
   cbox.addEventListener("click", function () { ci.focus(); });
 
-  /* ── PDF Upload & Auto-Suggest ──────────────────────────────────────── */
-  async function isRealPdfFile(file) {
-    if (!file) return false;
-    var name = String(file.name || "").toLowerCase().trim();
-    if (!name.endsWith(".pdf")) return false;
-    var type = String(file.type || "").toLowerCase();
-    if (type && type !== "application/pdf" && type !== "application/octet-stream") return false;
-    try {
-      var head = new Uint8Array(await file.slice(0, 5).arrayBuffer());
-      return head.length === 5 &&
-        head[0] === 0x25 && head[1] === 0x50 && head[2] === 0x44 && head[3] === 0x46 && head[4] === 0x2D;
-    } catch (err) {
-      return false;
-    }
-  }
-
-  function clearSelectedPdf() {
-    pdfInput.value = "";
-    pdfName.textContent = "";
-    pdfName.style.display = "none";
-    detectedPdfCourses = [];
-    document.getElementById("pdf-suggest").classList.remove("is-visible");
-  }
-
-  pdfInput.addEventListener("change", async function () {
-    if (!pdfInput.files || pdfInput.files.length === 0) {
-      clearSelectedPdf();
-      return;
-    }
-    var file = pdfInput.files[0];
-    if (!(await isRealPdfFile(file))) {
-      clearSelectedPdf();
-      return;
-    }
-    pdfName.textContent = "Selected: " + file.name;
-    pdfName.style.display = "inline-block";
-    scanPdfForCourses(file);
-  });
-  ["dragenter", "dragover"].forEach(function (name) {
-    dropzone.addEventListener(name, function (event) { event.preventDefault(); dropzone.classList.add("is-dragover"); });
-  });
-  dropzone.addEventListener("dragleave", function (event) {
-    event.preventDefault();
-    dropzone.classList.remove("is-dragover");
-  });
-  dropzone.addEventListener("drop", async function (event) {
-    event.preventDefault();
-    dropzone.classList.remove("is-dragover");
-    var dropped = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
-    if (!dropped) return;
-    if (!(await isRealPdfFile(dropped))) {
-      clearSelectedPdf();
-      return;
-    }
-    try {
-      var dt = new DataTransfer();
-      dt.items.add(dropped);
-      pdfInput.files = dt.files;
-    } catch (err) {}
-    pdfName.textContent = "Selected: " + dropped.name;
-    pdfName.style.display = "inline-block";
-    scanPdfForCourses(dropped);
-  });
-
+  /* ── Published Timetable Course Picker (no student upload needed) ───── */
   function syncSuggestChipStates() {
     document.querySelectorAll(".suggest-chip").forEach(function (btn) {
       btn.classList.toggle("is-added", courses.indexOf(btn.dataset.code) !== -1);
@@ -3235,7 +3017,7 @@
       wrap.innerHTML = '<span style="font-size:.74rem;color:var(--muted)">No matching course codes found.</span>';
       return;
     }
-    list.slice(0, 80).forEach(function (code) {
+    list.slice(0, 96).forEach(function (code) {
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "suggest-chip" + (courses.indexOf(code) !== -1 ? " is-added" : "");
@@ -3255,30 +3037,21 @@
     });
   }
 
-  async function scanPdfForCourses(file) {
-    var box = document.getElementById("pdf-suggest");
+  async function loadPublishedTimetableMeta() {
     var label = document.getElementById("pdf-suggest-label");
-    var wrap = document.getElementById("pdf-suggest-chips");
-    var filter = document.getElementById("pdf-suggest-filter");
-    box.classList.add("is-visible");
-    label.textContent = "Scanning PDF for courses…";
-    filter.style.display = "none";
-    wrap.innerHTML = "";
-    detectedPdfCourses = [];
+    var meta = document.getElementById("published-meta");
     try {
-      detectedPdfCourses = await extractPdfCourseCodesClient(file, 200);
-      if (!detectedPdfCourses.length) {
-        label.textContent = "No course codes detected — type them below";
-        return;
-      }
-      label.textContent = detectedPdfCourses.length + " detected — click to add";
-      filter.style.display = "block";
-      filter.value = "";
+      var payload = await getCfPublishedTimetable();
+      publishedTitle = payload.title || "Official Examination Timetable";
+      detectedPdfCourses = payload.course_codes || [];
+      label.textContent = detectedPdfCourses.length + " courses ready · click to add";
+      if (meta) meta.textContent = publishedTitle + " · updated " + (payload.updated_at || "recently") + ".";
       renderSuggestChips();
     } catch (err) {
-      label.textContent = "Auto-scan unavailable — type codes below";
+      label.textContent = "Type your course codes below";
     }
   }
+  loadPublishedTimetableMeta();
 
   document.getElementById("pdf-suggest-filter").addEventListener("input", renderSuggestChips);
   document.getElementById("idx").addEventListener("input", saveState);
@@ -3305,8 +3078,8 @@
     button.disabled = on;
     button.classList.toggle("loading", on);
     document.getElementById("btxt").textContent = on
-      ? (currentMode === "portal" ? "Searching STS timetable…" : "Reading the PDF…")
-      : (currentMode === "portal" ? "Generate my timetable" : "Extract from PDF");
+      ? (currentMode === "portal" ? "Matching STS venues…" : "Building schedule…")
+      : (currentMode === "portal" ? "Match STS venues" : "Build my timetable");
   }
 
   async function readJson(response) {
@@ -3338,28 +3111,39 @@
       document.body.classList.remove("has-results");
       setSkeleton(true);
       lastPay = { index_number: index, course_codes: courses };
-      setSkeleton(false);
-      setLoad(false);
-      showErr("Live STS scraping requires the backend server. Switch to 'Upload PDF' — it runs 100% privately right in your browser.");
+      try {
+        var response = await fetch("https://orchstra.onrender.com/api/timetable/generate/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(lastPay)
+        });
+        var data = await readJson(response);
+        if (!response.ok) { showErr(data.error || "Server error (" + response.status + ")."); return; }
+        lastEntries = data.entries || [];
+        show(index, data);
+      } catch (err) {
+        showErr("Network error: " + err.message);
+      } finally {
+        setSkeleton(false);
+        setLoad(false);
+      }
       return;
     }
 
-    if (!pdfInput.files || pdfInput.files.length === 0 || !(await isRealPdfFile(pdfInput.files[0]))) {
-      clearSelectedPdf();
-      return;
-    }
     setLoad(true);
     results.style.display = "none";
     document.body.classList.remove("has-results");
     setSkeleton(true);
     try {
-      var entries = await parsePdfTimetableClient(pdfInput.files[0], courses);
-      var pdfData = { index_number: "PDF Timetable", total: entries.length, entries: entries };
-      lastPay = { index_number: "PDF Timetable", entries: entries };
-      lastEntries = entries;
-      show("PDF Timetable", pdfData);
+      var payload = await getCfPublishedTimetable();
+      var wanted = new Set(courses.map(norm));
+      var matched = (payload.entries || []).filter(function (e) { return wanted.has(norm(e.course_code)); });
+      var pubData = { index_number: payload.title || publishedTitle, source: payload.title || publishedTitle, total: matched.length, entries: matched };
+      lastPay = { index_number: pubData.title || publishedTitle, entries: matched };
+      lastEntries = matched;
+      show(pubData.source || publishedTitle, pubData);
     } catch (err) {
-      showErr("Could not read PDF: " + err.message);
+      showErr("Lookup error: " + err.message);
     } finally {
       setSkeleton(false);
       setLoad(false);
@@ -3644,11 +3428,9 @@
     button.textContent = "Generating PDF…";
     button.disabled = true;
     try {
-      var title = (lastPay && lastPay.index_number) ? lastPay.index_number : "PDF Timetable";
+      var title = (lastPay && lastPay.index_number) ? lastPay.index_number : publishedTitle;
       var doc = buildClientPdf(title, lastEntries);
-      if (doc) {
-        doc.save("orchestra-personal-timetable.pdf");
-      }
+      if (doc) doc.save("orchestra-personal-timetable.pdf");
     } catch (err) {
       showErr("PDF error: " + err.message);
     } finally {
@@ -3789,7 +3571,7 @@
     if (isMobileView()) { event.preventDefault(); setMobileView("build"); }
   });
   document.getElementById("hero-pdf-btn").addEventListener("click", function () {
-    setMode("pdf");
+    setMode("portal");
     if (isMobileView()) setMobileView("build");
     else document.getElementById("search").scrollIntoView({ behavior: "smooth", block: "start" });
   });

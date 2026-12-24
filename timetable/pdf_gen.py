@@ -42,18 +42,18 @@ def build_pdf(index_number: str, entries: list[dict]) -> bytes:
     CONTENT_W = PW - 2 * MARGIN
     ROW_H = 26
 
-    # Orchestra Graphite & Polar Cyan palette
-    BG = _hex_rgb("#121316")         # matte tungsten graphite
-    HEADER_BG = _hex_rgb("#15171B")  # deep header slate
-    CARD = _hex_rgb("#191B20")       # brushed gunmetal card
-    ROW_ALT = _hex_rgb("#1E2128")    # subtle alternating row
-    BORDER = _hex_rgb("#292D36")     # hairline rule
-    INDIGO = _hex_rgb("#7CC4D8")     # polar cyan accent
-    PERI = _hex_rgb("#98D4E4")       # ice highlight
-    INK = _hex_rgb("#F0F2F5")        # primary silver-white text
-    INK2 = _hex_rgb("#CFD5DE")       # secondary text
-    MUTED = _hex_rgb("#848C99")      # muted label text
-    LOGO_BG = _hex_rgb("#1E2128")
+    # Orchestra Light Mode palette (crisp Swiss paper + polar slate-cyan)
+    BG = _hex_rgb("#FFFFFF")         # crisp white page (print-friendly)
+    HEADER_BG = _hex_rgb("#F1F2F4")  # subtle cool paper header
+    CARD = _hex_rgb("#FFFFFF")       # pure white card
+    ROW_ALT = _hex_rgb("#F6F7F9")    # soft alternating row
+    BORDER = _hex_rgb("#D2D5DC")     # crisp hairline rule
+    INDIGO = _hex_rgb("#2B7A8E")     # polar slate-cyan accent
+    PERI = _hex_rgb("#1F6070")       # deep polar cyan label/time
+    INK = _hex_rgb("#14161A")        # sharp dark ink
+    INK2 = _hex_rgb("#2B3038")       # secondary ink
+    MUTED = _hex_rgb("#5E6572")      # muted label ink
+    LOGO_BG = _hex_rgb("#15171B")    # dark monogram badge for contrast
 
     def set_rg(rgb):
         return f"{rgb[0]:.3f} {rgb[1]:.3f} {rgb[2]:.3f} rg\n"
@@ -73,10 +73,9 @@ def build_pdf(index_number: str, entries: list[dict]) -> bytes:
 
     def draw_logo(x, y, sz=32):
         s = set_rg(LOGO_BG) + _rounded_rect_path(x, y, sz, sz, sz * 0.25) + "f\n"
-        s += "0.8 w " + set_RG(BORDER) + _rounded_rect_path(x, y, sz, sz, sz * 0.25) + "S\n"
         inset = sz * 0.27
         ring_sz = sz - 2 * inset
-        s += f"{sz * 0.115:.2f} w " + set_RG(PERI) + _rounded_rect_path(x + inset, y + inset, ring_sz, ring_sz, ring_sz * 0.41) + "S\n"
+        s += f"{sz * 0.115:.2f} w " + set_RG(_hex_rgb("#98D4E4")) + _rounded_rect_path(x + inset, y + inset, ring_sz, ring_sz, ring_sz * 0.41) + "S\n"
         return s
 
     def draw_page_chrome(page_num: int, total_pages: int) -> tuple[str, float]:
