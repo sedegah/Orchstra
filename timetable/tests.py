@@ -1,11 +1,15 @@
 import json
 from datetime import datetime
+from io import BytesIO
 from unittest.mock import patch
 
-from django.test import SimpleTestCase, TestCase
+from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
 from timetable.models import Student
+from timetable.pdf_gen import build_pdf
 from timetable.scraper import TimetableScraperError, parse_generated_schedule
 from timetable.sorter import format_clean_time, make_exam_datetime, sort_entries
 
@@ -171,3 +175,71 @@ class GenerateViewTests(TestCase):
 
         self.assertEqual(response.status_code, 502)
         self.assertIn("Cloudflare", response.json()["error"])
+
+
+class HardeningAndScanTests(SimpleTestCase):
+    def setUp(self):
+        cache.clear()
+
+    def test_pdf_download_sanitizes_filename_header(self):
+        response = self.client.post(
+            reverse("pdf"),
+            data=json.dumps(
+                {
+                    "index_number": "22405/000; bad name!",
+                    "entries": [
+                        {
+                            "course_code": "DCIT204",
+                            "course_title": "DATA STRUCTURES",
+                            "exam_date": "Mon, Aug 31, 2026",
+                            "exam_time": "7:30 AM",
+                            "venue": "UGCS Lab 3",
+                        }
+                    ],
+                }
+            ),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200)
+        disposition = response["Content-Disposition"]
+        self.assertNotIn(";", disposition.split("filename=")[1])
+        self.assertNotIn("/", disposition)
+        self.assertIn("orchestra-22405_000_bad_name.pdf", disposition)
+
+    def test_upload_pdf_rejects_non_pdf_magic_bytes(self):
+        fake = SimpleUploadedFile("fake.pdf", b"not a real pdf", content_type="application/pdf")
+        response = self.client.post(reverse("upload_pdf"), {"pdf_file": fake, "course_codes": '["DCIT204"]'})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("valid PDF", response.json()["error"])
+
+    @override_settings(MAX_PDF_UPLOAD_MB=0)
+    def test_upload_pdf_rejects_oversized_file(self):
+        sample = build_pdf("22405000", [{"course_code": "DCIT204", "course_title": "DS", "exam_date": "Mon, Aug 31, 2026", "exam_time": "7:30 AM", "venue": "Lab"}])
+        upload = SimpleUploadedFile("big.pdf", sample, content_type="application/pdf")
+        response = self.client.post(reverse("upload_pdf"), {"pdf_file": upload, "course_codes": '["DCIT204"]'})
+        self.assertEqual(response.status_code, 413)
+
+    def test_scan_pdf_returns_detected_courses(self):
+        pdf_bytes = build_pdf(
+            "22405000",
+            [
+                {"course_code": "DCIT204", "course_title": "Data Structures", "exam_date": "Mon, Aug 31, 2026", "exam_time": "7:30 AM", "venue": "Lab 3"},
+                {"course_code": "STAT224", "course_title": "Probability", "exam_date": "Wed, Sep 02, 2026", "exam_time": "1:30 PM", "venue": "Caf"},
+            ],
+        )
+        upload = SimpleUploadedFile("timetable.pdf", pdf_bytes, content_type="application/pdf")
+        response = self.client.post(reverse("scan_pdf"), {"pdf_file": upload})
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertIn("DCIT204", data["courses"])
+        self.assertIn("STAT224", data["courses"])
+
+    @override_settings(RATE_LIMIT_PER_MIN=2)
+    def test_rate_limit_blocks_excess_requests(self):
+        payload = json.dumps({"index_number": "22405000", "entries": [{"course_code": "DCIT204"}]})
+        r1 = self.client.post(reverse("pdf"), data=payload, content_type="application/json")
+        r2 = self.client.post(reverse("pdf"), data=payload, content_type="application/json")
+        r3 = self.client.post(reverse("pdf"), data=payload, content_type="application/json")
+        self.assertEqual(r1.status_code, 200)
+        self.assertEqual(r2.status_code, 200)
+        self.assertEqual(r3.status_code, 429)

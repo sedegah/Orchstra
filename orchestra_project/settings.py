@@ -57,7 +57,14 @@ WSGI_APPLICATION = "orchestra_project.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "orchestra.db",
+        "NAME": Path(config("DB_PATH", default=str(BASE_DIR / "orchestra.db"))),
+    }
+}
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "orchestra-default",
     }
 }
 
@@ -72,7 +79,15 @@ STATIC_URL = "/static/"
 STATICFILES_DIRS = []
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in config("CORS_ALLOWED_ORIGINS", default="").split(",")
+    if origin.strip()
+]
+CORS_ALLOW_ALL_ORIGINS = DEBUG and not CORS_ALLOWED_ORIGINS
+
+MAX_PDF_UPLOAD_MB = config("MAX_PDF_UPLOAD_MB", default=20, cast=int)
+RATE_LIMIT_PER_MIN = config("RATE_LIMIT_PER_MIN", default=30, cast=int)
 
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": [

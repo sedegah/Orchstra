@@ -1,5 +1,8 @@
 import json
+import re
+import time
 from django.conf import settings
+from django.core.cache import cache
 from django.http import HttpResponse, JsonResponse
 from django.utils import timezone
 from django.views import View
@@ -8,12 +11,72 @@ from django.utils.decorators import method_decorator
 
 from timetable.scraper import crawl_and_match, TimetableScraperError
 from timetable.sorter import sort_entries, make_exam_datetime
-from timetable.pdf_parser import parse_pdf_timetable
+from timetable.pdf_parser import parse_pdf_timetable, extract_pdf_course_codes
 from timetable.models import (
     Student, Course, StudentCourse,
     TimetableEntry, VenueAllocation, PersonalTimetableEntry,
 )
 from timetable.pdf_gen import build_pdf
+
+
+def _sanitize_filename_part(value: str, fallback: str = "timetable") -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9_-]+", "_", str(value or "").strip()).strip("_")
+    return cleaned[:48] or fallback
+
+
+def _get_client_ip(request) -> str:
+    forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.META.get("REMOTE_ADDR", "unknown")
+
+
+def _check_rate_limit(request, scope: str):
+    limit = getattr(settings, "RATE_LIMIT_PER_MIN", 30)
+    if not limit or limit <= 0:
+        return None
+    bucket = int(time.time() // 60)
+    key = f"rl:{scope}:{_get_client_ip(request)}:{bucket}"
+    if cache.add(key, 1, timeout=65):
+        return None
+    try:
+        count = cache.incr(key)
+    except ValueError:
+        cache.set(key, 1, timeout=65)
+        return None
+    if count > limit:
+        return JsonResponse(
+            {"error": "Too many requests. Please wait a minute and try again."},
+            status=429,
+        )
+    return None
+
+
+def _validate_pdf_upload(pdf_file):
+    if not pdf_file:
+        return False, "Please upload a timetable PDF file.", 400
+
+    max_mb = getattr(settings, "MAX_PDF_UPLOAD_MB", 20)
+    max_bytes = max_mb * 1024 * 1024
+    if getattr(pdf_file, "size", 0) > max_bytes:
+        return False, f"PDF file is too large (maximum {max_mb} MB).", 413
+
+    name = (getattr(pdf_file, "name", "") or "").lower()
+    content_type = (getattr(pdf_file, "content_type", "") or "").lower()
+    if name and not name.endswith(".pdf") and content_type != "application/pdf":
+        return False, "Only PDF files (.pdf) are supported.", 400
+
+    try:
+        pos = pdf_file.file.tell()
+        header = pdf_file.file.read(5)
+        pdf_file.file.seek(pos)
+    except Exception:
+        return False, "Could not read the uploaded file.", 400
+
+    if not header.startswith(b"%PDF-"):
+        return False, "This file does not appear to be a valid PDF document.", 400
+
+    return True, "", 200
 
 
 def _get_or_create_student(index_number):
@@ -65,6 +128,10 @@ def _persist_results(student, results):
 @method_decorator(csrf_exempt, name="dispatch")
 class GenerateTimetableView(View):
     def post(self, request):
+        limited = _check_rate_limit(request, "generate")
+        if limited:
+            return limited
+
         try:
             body = json.loads(request.body)
         except Exception:
@@ -103,9 +170,14 @@ class GenerateTimetableView(View):
 @method_decorator(csrf_exempt, name="dispatch")
 class UploadPdfTimetableView(View):
     def post(self, request):
+        limited = _check_rate_limit(request, "upload_pdf")
+        if limited:
+            return limited
+
         pdf_file = request.FILES.get("pdf_file")
-        if not pdf_file:
-            return JsonResponse({"error": "Please upload a timetable PDF file."}, status=400)
+        ok, error_msg, status_code = _validate_pdf_upload(pdf_file)
+        if not ok:
+            return JsonResponse({"error": error_msg}, status=status_code)
 
         raw_courses = request.POST.get("course_codes", "")
         try:
@@ -132,20 +204,45 @@ class UploadPdfTimetableView(View):
 
 
 @method_decorator(csrf_exempt, name="dispatch")
+class ScanPdfCoursesView(View):
+    def post(self, request):
+        limited = _check_rate_limit(request, "scan_pdf")
+        if limited:
+            return limited
+
+        pdf_file = request.FILES.get("pdf_file")
+        ok, error_msg, status_code = _validate_pdf_upload(pdf_file)
+        if not ok:
+            return JsonResponse({"error": error_msg}, status=status_code)
+
+        try:
+            codes = extract_pdf_course_codes(pdf_file.file)
+        except Exception as e:
+            return JsonResponse({"error": f"Could not scan PDF: {str(e)}"}, status=500)
+
+        return JsonResponse({"courses": codes, "total": len(codes)})
+
+
+@method_decorator(csrf_exempt, name="dispatch")
 class DownloadPDFView(View):
     def post(self, request):
+        limited = _check_rate_limit(request, "pdf")
+        if limited:
+            return limited
+
         try:
             body = json.loads(request.body)
         except Exception:
             return JsonResponse({"error": "Invalid JSON"}, status=400)
 
         index_number = str(body.get("index_number") or "PDF Timetable").strip()
+        safe_name = _sanitize_filename_part(index_number)
         entries = body.get("entries", [])
 
         if entries:
             pdf_bytes = build_pdf(index_number, entries)
             resp = HttpResponse(pdf_bytes, content_type="application/pdf")
-            resp["Content-Disposition"] = f'attachment; filename="orchestra-{index_number.replace(" ", "_")}.pdf"'
+            resp["Content-Disposition"] = f'attachment; filename="orchestra-{safe_name}.pdf"'
             return resp
 
         course_codes = [c.strip() for c in body.get("course_codes", []) if c.strip()]
@@ -163,7 +260,7 @@ class DownloadPDFView(View):
         sorted_results = sort_entries(results)
         pdf_bytes = build_pdf(index_number, sorted_results)
         resp = HttpResponse(pdf_bytes, content_type="application/pdf")
-        resp["Content-Disposition"] = f'attachment; filename="orchestra-{index_number}.pdf"'
+        resp["Content-Disposition"] = f'attachment; filename="orchestra-{safe_name}.pdf"'
         return resp
 
 

@@ -32,6 +32,27 @@ def smart_title(s: str) -> str:
     return " ".join(cap_word(w) for w in s.split())
 
 
+def extract_pdf_course_codes(pdf_file: BinaryIO, limit: int = 200) -> list[str]:
+    """Scan an uploaded timetable PDF and return sorted unique course codes."""
+    reader = PdfReader(pdf_file)
+    found: set[str] = set()
+
+    for page in reader.pages:
+        text = page.extract_text()
+        if not text:
+            continue
+        for raw_match in _COURSE_CODE_RE.findall(text):
+            for part in raw_match.split("/"):
+                code = _normalize_code(part)
+                # Filter out common non-course tokens like Room/Hall tags if needed
+                if len(code) >= 5 and any(ch.isdigit() for ch in code) and any(ch.isalpha() for ch in code):
+                    found.add(code)
+        if len(found) >= limit * 2:
+            break
+
+    return sorted(found)[:limit]
+
+
 def parse_pdf_timetable(pdf_file: BinaryIO, target_courses: list[str]) -> list[dict]:
     normalized_targets = {_normalize_code(c): c for c in target_courses}
     reader = PdfReader(pdf_file)
