@@ -8,7 +8,7 @@
 
 ## Open the system
 
-### 👉 [https://orchstra.onrender.com/](https://orchstra.onrender.com/)
+### [https://orchstra.onrender.com/](https://orchstra.onrender.com/)
 
 ## How to use it
 
