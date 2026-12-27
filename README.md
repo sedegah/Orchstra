@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="cloudflare/public/pwa/icon-512.png" alt="Orchestra" width="140">
+</p>
+
 # Orchestra - UG Personal Examination Timetable Assistant
 
 **Orchestra** turns the University of Ghana examination timetable into one clean,
