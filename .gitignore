@@ -27,3 +27,7 @@ command.md
 
 # Wrangler local deploy artifacts
 .wrangler/
+
+# Workflow and Cloudflare deploy sources are local-only
+.github/workflows/
+cloudflare/

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="cloudflare/public/pwa/icon-512.png" alt="Orchestra" width="140">
+  <img src="assets/orchestra-icon.png" alt="Orchestra" width="140">
 </p>
 
 # Orchestra - UG Personal Examination Timetable Assistant
