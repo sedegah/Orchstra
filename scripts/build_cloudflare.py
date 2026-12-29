@@ -1,22 +1,91 @@
-"""Build cloudflare/public/index.html from templates/index.html (single source of truth).
+"""Build Cloudflare static assets from single-source Django templates and data.
 
 Usage:
     python scripts/build_cloudflare.py
 """
+import json
 import os
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "templates" / "index.html"
 DST = ROOT / "cloudflare" / "public" / "index.html"
+TT_SRC = ROOT / "timetable" / "data" / "published_timetable.json"
+TT_DST = ROOT / "cloudflare" / "public" / "timetable.json"
+
+
+def minify_css(css: str) -> str:
+    css = re.sub(r"/\*[\s\S]*?\*/", "", css)
+    css = re.sub(r"\s+", " ", css)
+    css = re.sub(r"\s*([{};,>~])\s*", r"\1", css)
+    css = css.replace(";}", "}")
+    return css.strip()
+
+
+def build_compact_timetable() -> tuple[int, dict]:
+    if not TT_SRC.is_file():
+        return 0, {}
+    raw = json.loads(TT_SRC.read_text(encoding="utf-8"))
+    compact_entries = [
+        {k: v for k, v in entry.items() if v not in ("", [], None)}
+        for entry in raw.get("entries", [])
+    ]
+    compact = {
+        "title": raw.get("title", ""),
+        "semester": raw.get("semester", ""),
+        "updated_at": raw.get("updated_at", ""),
+        "total_exams": len(compact_entries),
+        "course_codes": raw.get("course_codes", []),
+        "entries": compact_entries,
+    }
+    out = json.dumps(compact, separators=(",", ":"), ensure_ascii=False)
+    TT_DST.parent.mkdir(parents=True, exist_ok=True)
+    TT_DST.write_text(out, encoding="utf-8")
+
+    course_titles = {}
+    for entry in compact_entries:
+        code = entry.get("course_code")
+        if code and code not in course_titles and entry.get("course_title"):
+            course_titles[code] = entry["course_title"]
+    course_index = {
+        "title": compact["title"],
+        "updated_at": compact["updated_at"],
+        "total_exams": compact["total_exams"],
+        "course_codes": compact["course_codes"],
+        "course_titles": course_titles,
+    }
+    return len(out.encode("utf-8")), course_index
+
+
+tt_size, course_index = build_compact_timetable()
+course_index_json = json.dumps(course_index, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
 
 html = SRC.read_text(encoding="utf-8")
 ga_id = os.environ.get("GA_MEASUREMENT_ID", "").strip()
 html = html.replace("{{ ga_measurement_id|default:'' }}", ga_id)
 
-CLIENT_JS = r"""
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
+# Replace initial loading placeholder so users never see a "Loading current timetable…" flash
+if course_index.get("course_codes"):
+    html = html.replace(
+        '<span id="pdf-suggest-label">Loading current timetable…</span>',
+        f'<span id="pdf-suggest-label">{len(course_index["course_codes"])} courses ready · click to add</span>',
+        1,
+    )
+
+# Prefetch /timetable.json cleanly without blocking or unpacking 1,200+ full entries on first paint
+EARLY_PRELOAD = (
+    '  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />\n'
+    '  <link rel="prefetch" href="/timetable.json" as="fetch" crossorigin />'
+)
+viewport_tag = '  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />'
+assert viewport_tag in html, "viewport_tag not found"
+html = html.replace(viewport_tag, EARLY_PRELOAD, 1)
+
+CLIENT_JS = f"""
 <script>
+  window.__cfCourseIndex = {course_index_json};
+""" + r"""
   var _cfPublishedData = null;
   var _cfPublishedPromise = null;
   function getCfPublishedTimetable() {
@@ -28,8 +97,32 @@ CLIENT_JS = r"""
     }).then(function (data) {
       _cfPublishedData = data;
       return data;
+    }).catch(function (err) {
+      _cfPublishedPromise = null;
+      throw err;
     });
     return _cfPublishedPromise;
+  }
+
+  var _jsPdfPromise = null;
+  function loadJsPdf() {
+    if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+    if (_jsPdfPromise) return _jsPdfPromise;
+    _jsPdfPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js";
+      s.async = true;
+      s.onload = function () {
+        if (window.jspdf && window.jspdf.jsPDF) resolve(window.jspdf.jsPDF);
+        else reject(new Error("jsPDF failed to initialize."));
+      };
+      s.onerror = function () { reject(new Error("Could not load PDF library.")); };
+      document.head.appendChild(s);
+    }).catch(function (err) {
+      _jsPdfPromise = null;
+      throw err;
+    });
+    return _jsPdfPromise;
   }
 
   var _bricolageFontsPromise = null;
@@ -72,11 +165,14 @@ CLIENT_JS = r"""
   }
 
   async function buildClientPdf(title, entries) {
-    if (!window.jspdf || !window.jspdf.jsPDF) {
+    var JsPDF;
+    try {
+      JsPDF = await loadJsPdf();
+    } catch (err) {
       window.print();
       return null;
     }
-    var doc = new window.jspdf.jsPDF({ unit: "pt", format: "a4" });
+    var doc = new JsPDF({ unit: "pt", format: "a4" });
     var F = "helvetica";
     try {
       var fonts = await loadBricolageFonts();
@@ -356,13 +452,54 @@ CLIENT_JS = r"""
 
 html = html.replace("\n<script>\n  var currentMode =", CLIENT_JS + "\n<script>\n  var currentMode =", 1)
 
-old_meta = """      var res = await fetch("/api/timetable/published/");
+old_meta = """  async function loadPublishedTimetableMeta() {
+    var label = document.getElementById("pdf-suggest-label");
+    var cachedSig = "";
+    try {
+      var raw = localStorage.getItem(TT_META_CACHE_KEY);
+      if (raw) {
+        var cached = JSON.parse(raw);
+        if (cached && Array.isArray(cached.course_codes) && cached.course_codes.length) {
+          cachedSig = (cached.updated_at || "") + ":" + (cached.total_exams || 0) + ":" + cached.course_codes.length;
+          applyPublishedMeta(cached);
+        }
+      }
+    } catch (err) {}
+
+    try {
+      var res = await fetch("/api/timetable/published/");
       var payload = await readJson(res);
       if (!res.ok || !payload.available) {
-        label.textContent = "No timetable published yet";
+        if (!cachedSig) label.textContent = "No timetable published yet";
         return;
-      }"""
-new_meta = """      var payload = await getCfPublishedTimetable();"""
+      }
+      var nextSig = (payload.updated_at || "") + ":" + (payload.total_exams || 0) + ":" + ((payload.course_codes && payload.course_codes.length) || 0);
+      if (nextSig !== cachedSig) {
+        applyPublishedMeta(payload);
+      }
+      try {
+        localStorage.setItem(TT_META_CACHE_KEY, JSON.stringify({
+          title: payload.title || publishedTitle,
+          updated_at: payload.updated_at || "",
+          total_exams: payload.total_exams || 0,
+          course_codes: detectedPdfCourses,
+          course_titles: courseTitlesMap
+        }));
+      } catch (err) {}
+    } catch (err) {
+      if (!cachedSig) label.textContent = "Type your course codes below";
+    }
+  }"""
+new_meta = """  function loadPublishedTimetableMeta() {
+    if (window.__cfCourseIndex && Array.isArray(window.__cfCourseIndex.course_codes) && window.__cfCourseIndex.course_codes.length) {
+      applyPublishedMeta(window.__cfCourseIndex);
+      return;
+    }
+    getCfPublishedTimetable().then(applyPublishedMeta).catch(function () {
+      var label = document.getElementById("pdf-suggest-label");
+      if (label) label.textContent = "Type your course codes below";
+    });
+  }"""
 assert old_meta in html, "old_meta not found"
 html = html.replace(old_meta, new_meta, 1)
 
@@ -391,11 +528,6 @@ new_lookup = """    try {
     } catch (err) {"""
 assert old_lookup in html, "old_lookup not found"
 html = html.replace(old_lookup, new_lookup, 1)
-
-old_sts = """        var response = await fetch("/api/timetable/generate/", {"""
-new_sts = """        var response = await fetch("https://orchstra.onrender.com/api/timetable/generate/", {"""
-assert old_sts in html, "old_sts not found"
-html = html.replace(old_sts, new_sts, 1)
 
 old_dl = """    try {
       var response = await fetch("/api/timetable/pdf/", {
@@ -456,5 +588,15 @@ new_dl = """    try {
 assert old_dl in html, "old_dl not found"
 html = html.replace(old_dl, new_dl, 1)
 
+html = re.sub(
+    r"<style>([\s\S]*?)</style>",
+    lambda m: "<style>" + minify_css(m.group(1)) + "</style>",
+    html,
+    count=1,
+)
+
+DST.parent.mkdir(parents=True, exist_ok=True)
 DST.write_text(html, encoding="utf-8")
-print(f"Built {DST} ({len(html):,} bytes)")
+print(f"Built {DST} ({len(html.encode('utf-8')):,} bytes)")
+if tt_size:
+    print(f"Built {TT_DST} ({tt_size:,} bytes)")

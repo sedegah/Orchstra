@@ -57,7 +57,9 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
   <script>
     (function () {
       try {
@@ -4173,6 +4175,7 @@
       wrap.innerHTML = '<span style="font-size:.74rem;color:var(--muted);grid-column:1/-1">No matching courses found — try a code or title word.</span>';
       return;
     }
+    var frag = document.createDocumentFragment();
     list.slice(0, 96).forEach(function (code) {
       var title = courseTitlesMap[code] || "";
       var btn = document.createElement("button");
@@ -4187,56 +4190,99 @@
       } else {
         btn.textContent = code;
       }
-      btn.addEventListener("mousedown", function (event) {
+      frag.appendChild(btn);
+    });
+    wrap.appendChild(frag);
+  }
+
+  (function bindSuggestChipDelegation() {
+    var wrap = document.getElementById("pdf-suggest-chips");
+    if (!wrap) return;
+    wrap.addEventListener("mousedown", function (event) {
+      if (event.target.closest(".suggest-chip")) {
         // Prevent #ci from blurring before click fires when selecting a suggested course
         event.preventDefault();
-      });
-      btn.addEventListener("click", function () {
-        if (courses.indexOf(code) === -1) {
-          addCourse(code);
-          ci.value = "";
-          if (filterEl) filterEl.value = "";
-          renderSuggestChips("");
-        } else {
-          var existing = Array.prototype.find.call(cbox.querySelectorAll(".chip"), function (c) {
-            return c.firstChild && c.firstChild.nodeValue === code;
-          });
-          removeCourse(code, existing);
-        }
-        // Auto-focus cursor back into course input on pointer/desktop devices for rapid entry
-        if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-          ci.focus({ preventScroll: true });
-        }
-      });
-      wrap.appendChild(btn);
+      }
     });
+    wrap.addEventListener("click", function (event) {
+      var btn = event.target.closest(".suggest-chip");
+      if (!btn || !btn.dataset.code) return;
+      var code = btn.dataset.code;
+      var filterEl = document.getElementById("pdf-suggest-filter");
+      if (courses.indexOf(code) === -1) {
+        addCourse(code);
+        ci.value = "";
+        if (filterEl) filterEl.value = "";
+        renderSuggestChips("");
+      } else {
+        var existing = Array.prototype.find.call(cbox.querySelectorAll(".chip"), function (c) {
+          return c.firstChild && c.firstChild.nodeValue === code;
+        });
+        removeCourse(code, existing);
+      }
+      // Auto-focus cursor back into course input on pointer/desktop devices for rapid entry
+      if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        ci.focus({ preventScroll: true });
+      }
+    });
+  })();
+
+  var TT_META_CACHE_KEY = "orchestra_tt_meta_v1";
+
+  function applyPublishedMeta(payload) {
+    publishedTitle = payload.title || "Official Examination Timetable";
+    detectedPdfCourses = payload.course_codes || [];
+    courseTitlesMap = payload.course_titles || {};
+    if (!Object.keys(courseTitlesMap).length && Array.isArray(payload.entries)) {
+      for (var i = 0; i < payload.entries.length; i++) {
+        var e = payload.entries[i];
+        if (e.course_code && !courseTitlesMap[e.course_code] && e.course_title) {
+          courseTitlesMap[e.course_code] = e.course_title;
+        }
+      }
+    }
+    var label = document.getElementById("pdf-suggest-label");
+    if (label) label.textContent = detectedPdfCourses.length + " courses ready · click to add";
+    renderDeptTabs();
+    renderSuggestChips();
   }
 
   async function loadPublishedTimetableMeta() {
     var label = document.getElementById("pdf-suggest-label");
-    var meta = document.getElementById("published-meta");
+    var cachedSig = "";
+    try {
+      var raw = localStorage.getItem(TT_META_CACHE_KEY);
+      if (raw) {
+        var cached = JSON.parse(raw);
+        if (cached && Array.isArray(cached.course_codes) && cached.course_codes.length) {
+          cachedSig = (cached.updated_at || "") + ":" + (cached.total_exams || 0) + ":" + cached.course_codes.length;
+          applyPublishedMeta(cached);
+        }
+      }
+    } catch (err) {}
+
     try {
       var res = await fetch("/api/timetable/published/");
       var payload = await readJson(res);
       if (!res.ok || !payload.available) {
-        label.textContent = "No timetable published yet";
+        if (!cachedSig) label.textContent = "No timetable published yet";
         return;
       }
-      publishedTitle = payload.title || "Official Examination Timetable";
-      detectedPdfCourses = payload.course_codes || [];
-      courseTitlesMap = payload.course_titles || {};
-      if (!Object.keys(courseTitlesMap).length && Array.isArray(payload.entries)) {
-        payload.entries.forEach(function (e) {
-          if (e.course_code && !courseTitlesMap[e.course_code] && e.course_title) {
-            courseTitlesMap[e.course_code] = e.course_title;
-          }
-        });
+      var nextSig = (payload.updated_at || "") + ":" + (payload.total_exams || 0) + ":" + ((payload.course_codes && payload.course_codes.length) || 0);
+      if (nextSig !== cachedSig) {
+        applyPublishedMeta(payload);
       }
-      label.textContent = detectedPdfCourses.length + " courses ready · click to add";
-      renderDeptTabs();
-      renderSuggestChips();
+      try {
+        localStorage.setItem(TT_META_CACHE_KEY, JSON.stringify({
+          title: payload.title || publishedTitle,
+          updated_at: payload.updated_at || "",
+          total_exams: payload.total_exams || 0,
+          course_codes: detectedPdfCourses,
+          course_titles: courseTitlesMap
+        }));
+      } catch (err) {}
     } catch (err) {
-      label.textContent = "Type your course codes below";
+      if (!cachedSig) label.textContent = "Type your course codes below";
     }
   }
   loadPublishedTimetableMeta();

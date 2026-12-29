@@ -2,7 +2,13 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "orchestra",
   "main": "./cloudflare/worker.js",
-  "compatibility_date": "2026-12-01",
+  "compatibility_date": "2026-12-29",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
   "assets": {
     "directory": "./cloudflare/public",
     "binding": "ASSETS",
