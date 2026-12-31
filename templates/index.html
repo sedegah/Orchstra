@@ -2595,6 +2595,7 @@
       body::after { display: none; }
 
       /* Header (scaled to crisp web-app proportions across 10"-20"+ PCs) */
+      :root { --topbar-h: 66px; }
       .topbar {
         max-width: clamp(1180px, 82vw, 1320px);
         padding: clamp(9px, 1.35vh, 14px) clamp(16px, 2.2vw, 28px);
@@ -2651,13 +2652,15 @@
         padding: 0 clamp(16px, 2.2vw, 28px) 0;
       }
 
-      /* Hero + Schedule Builder Side-by-Side Grid (fits 10"-20"+ PC viewports above the fold) */
+      /* Hero + Schedule Builder Side-by-Side Grid (fills full first viewport so Three Steps stays below the fold) */
       .desktop-hero-grid {
         display: grid;
         grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
-        gap: clamp(18px, 2.6vw, 40px);
+        grid-template-rows: minmax(calc(100svh - var(--topbar-h, 66px)), auto) auto;
+        column-gap: clamp(18px, 2.6vw, 40px);
+        row-gap: 0;
         align-items: center;
-        padding: clamp(12px, 2.6vh, 38px) 0 clamp(16px, 3.4vh, 52px);
+        padding: 0;
       }
       .studio { display: contents; }
 
@@ -2667,7 +2670,7 @@
         flex-direction: column;
         align-items: stretch;
         gap: clamp(10px, 1.8vh, 20px);
-        padding: 0;
+        padding: clamp(12px, 2.2vh, 28px) 0;
         grid-column: 1;
         grid-row: 1;
       }
@@ -2784,6 +2787,7 @@
         width: 100%;
         max-width: 580px;
         justify-self: end;
+        margin: clamp(12px, 2.2vh, 28px) 0;
         opacity: 1;
         transform: none;
         padding: 0;
@@ -3076,7 +3080,7 @@
         grid-row: 2;
         opacity: 1;
         transform: none;
-        margin: 8px calc(50% - 50vw) 0;
+        margin: 0 calc(50% - 50vw) 0;
         padding: clamp(28px, 4vh, 42px) max(clamp(16px, 2.2vw, 28px), calc(50vw - clamp(562px, 41vw - 28px, 632px)));
         border: none;
         border-radius: 0;
@@ -3479,11 +3483,13 @@
 
     /* Compact height tuning for 10"-15" laptops (600px-760px viewport height) */
     @media (min-width: 860px) and (max-height: 760px) {
+      :root { --topbar-h: 49px; }
       .topbar { padding-top: 8px; padding-bottom: 8px; }
       .brand-mark { width: 32px; height: 32px; }
       .brand-name { font-size: 18px; }
       .portal-pill, .theme-toggle { min-height: 32px; height: 32px; }
-      .desktop-hero-grid { padding: 12px 0 18px; }
+      .hero { padding: 10px 0; }
+      .studio-card { margin: 10px 0; }
       .studio-strip { padding: 6.5px 15px; }
       .studio-head { padding: 10px 15px 0; }
       .studio-head h2 { margin: 0 0 7px; font-size: 18.5px; }
@@ -3501,8 +3507,9 @@
     }
 
     @media (min-width: 860px) and (max-height: 640px) {
-      .desktop-hero-grid { padding: 8px 0 12px; gap: 16px; }
-      .hero { gap: 8px; }
+      .desktop-hero-grid { column-gap: 16px; }
+      .hero { gap: 8px; padding: 8px 0; }
+      .studio-card { margin: 8px 0; }
       .eyebrow { margin-bottom: 6px; padding: 3px 10px; font-size: 9.5px; }
       .hero h1 { font-size: clamp(30px, 6.4vh, 46px); margin-bottom: 6px; }
       .lede { font-size: 12.5px; line-height: 1.4; }
@@ -3525,7 +3532,8 @@
     @media (min-width: 701px) and (max-width: 859px) {
       .desktop-hero-grid {
         grid-template-columns: 1fr;
-        gap: 24px;
+        grid-template-rows: auto;
+        row-gap: 24px;
         padding: 20px 0 32px;
       }
       .studio-card {
