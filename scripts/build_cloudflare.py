@@ -62,7 +62,7 @@ tt_size, course_index = build_compact_timetable()
 course_index_json = json.dumps(course_index, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
 
 html = SRC.read_text(encoding="utf-8")
-ga_id = os.environ.get("GA_MEASUREMENT_ID", "").strip()
+ga_id = os.environ.get("GA_MEASUREMENT_ID", "").strip() or "G-N32EWPN6GY"
 html = html.replace("{{ ga_measurement_id|default:'' }}", ga_id)
 
 # Replace initial loading placeholder so users never see a "Loading current timetable…" flash
